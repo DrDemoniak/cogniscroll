@@ -16,6 +16,8 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import LessonChatbot from './LessonChatbot';
 import { useRouter, useParams } from 'next/navigation';
 import { LessonContent } from '@/lib/types';
+import { shareLesson } from '@/lib/firestore';
+import { useAuth } from '@/lib/auth-context';
 
 interface PexelsImage {
   url: string;
@@ -53,12 +55,24 @@ export default function LessonReader({
 }: LessonReaderProps) {
   const router  = useRouter();
   const params  = useParams<{ theme: string }>();
+  const { user } = useAuth();
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isPlaying,      setIsPlaying]      = useState(false);
   const [audioLoading,   setAudioLoading]   = useState(false);
   const [goFurtherLoading, setGoFurtherLoading] = useState(false);
+  // Mode challenge : badge spécial + XP x2 géré par la page parente
+  const [isChallenge,    setIsChallenge]    = useState(false);
+  // Partage de leçon
+  const [shareLoading,   setShareLoading]   = useState(false);
+  const [shareUrl,       setShareUrl]       = useState<string | null>(null);
+  const [showShareModal, setShowShareModal] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // ── Détection mode challenge ───────────────────────────────────────────
+  useEffect(() => {
+    setIsChallenge(sessionStorage.getItem('isChallenge') === 'true');
+  }, [lessonId]);
 
   // ── Barre de progression scroll ─────────────────────────────────────────
   useEffect(() => {
@@ -235,6 +249,16 @@ export default function LessonReader({
           <span className="badge badge-surface">⏱️ {lesson.estimatedMinutes} min</span>
           <span className="badge badge-surface">💪 {lesson.difficulty}</span>
           <span className="badge badge-primary">📚 {lesson.theme}</span>
+          {/* Badge défi du jour */}
+          {isChallenge && (
+            <span style={{
+              background: 'linear-gradient(135deg, oklch(0.55 0.22 55), oklch(0.45 0.2 35))',
+              color: '#fff', padding: '2px 12px', borderRadius: 999,
+              fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em',
+            }}>
+              ⚡ Défi du Jour · XP ×2
+            </span>
+          )}
         </div>
 
         {/* Image principale (1ère image) */}
@@ -265,8 +289,77 @@ export default function LessonReader({
           <button onClick={handleAudioToggle} className={`btn ${isPlaying ? 'btn-primary' : 'btn-secondary'}`} disabled={audioLoading} style={{ minWidth: 130 }}>
             {audioLoading ? '⏳ Génération...' : isPlaying ? '⏹️ Arrêter' : '🔊 Écouter'}
           </button>
+          {/* Bouton Partager */}
+          <button
+            className="btn btn-secondary"
+            disabled={shareLoading}
+            onClick={async () => {
+              if (!user) return;
+              if (shareUrl) { setShowShareModal(true); return; }
+              setShareLoading(true);
+              console.log('[LESSON_READER] Partage de la leçon:', lesson.title);
+              try {
+                const id = await shareLesson(lesson, user.uid, lesson.theme);
+                const url = `${window.location.origin}/share/${id}`;
+                setShareUrl(url);
+                setShowShareModal(true);
+              } catch (err) {
+                console.error('[LESSON_READER] Erreur partage:', err);
+              } finally {
+                setShareLoading(false);
+              }
+            }}
+          >
+            {shareLoading ? '⏳...' : '📤 Partager'}
+          </button>
         </div>
-      </div>
+
+        {/* Modale de partage */}
+        {showShareModal && shareUrl && (
+          <div
+            style={{
+              position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              zIndex: 1000, padding: 'var(--space-4)',
+            }}
+            onClick={() => setShowShareModal(false)}
+          >
+            <div
+              className="card"
+              style={{ maxWidth: 480, width: '100%', padding: 'var(--space-6)' }}
+              onClick={e => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+                <h3 style={{ margin: 0 }}>📤 Partager cette leçon</h3>
+                <button className="btn btn-ghost" onClick={() => setShowShareModal(false)}>✕</button>
+              </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginBottom: 'var(--space-4)' }}>
+                Ce lien permet à n'importe qui de lire ta leçon, sans avoir de compte.
+              </p>
+              <div style={{
+                background: 'var(--surface-2)', borderRadius: 'var(--radius-md)',
+                padding: 'var(--space-3)', display: 'flex', gap: 'var(--space-2)',
+                alignItems: 'center', marginBottom: 'var(--space-4)',
+              }}>
+                <span style={{ flex: 1, fontSize: '0.82rem', color: 'var(--text-secondary)', wordBreak: 'break-all', fontFamily: 'monospace' }}>
+                  {shareUrl}
+                </span>
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    navigator.clipboard.writeText(shareUrl);
+                  }}
+                >
+                  Copier
+                </button>
+              </div>
+              <button className="btn btn-secondary" style={{ width: '100%' }} onClick={() => setShowShareModal(false)}>
+                Fermer
+              </button>
+            </div>
+          </div>
+        )}
+      </div>{/* fin lesson-header */}
 
       {/* ── Sections ── */}
       {lesson.sections.map((sec, i) => (

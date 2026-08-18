@@ -17,6 +17,7 @@ import { getRecentLessons, getDueReviewCards, unlockBadges, getInProgressLesson 
 import { checkNewBadges, getLevelForXP, getLevelProgress, getBadgeById } from '@/lib/gamification';
 import { THEMES } from '@/lib/themes';
 import type { SavedLesson } from '@/lib/types';
+import DailyChallengeBanner from '@/components/features/DailyChallengeBanner';
 
 export default function DashboardPage() {
   const { user, userProfile, refreshProfile } = useAuth();
@@ -213,6 +214,11 @@ export default function DashboardPage() {
                 🧠 {dueCardsCount} révision{dueCardsCount > 1 ? 's' : ''} due{dueCardsCount > 1 ? 's' : ''}
               </Link>
             )}
+          </div>
+
+          {/* ── DÉFI DU JOUR ── */}
+          <div style={{ marginBottom: 'var(--space-8)' }}>
+            <DailyChallengeBanner />
           </div>
 
           {/* ── THÈMES ── */}

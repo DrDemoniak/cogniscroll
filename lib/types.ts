@@ -68,6 +68,30 @@ export interface SavedLesson {
   status?: 'in_progress' | 'completed';
 }
 
+/** Défi du jour : une leçon + quiz par date, XP doublé */
+export interface DailyChallenge {
+  date: string;                                         // 'YYYY-MM-DD'
+  themeId: string;
+  topic: string;
+  lessonId?: string;                                    // ID dans users/{uid}/lessons
+  status: 'not_started' | 'in_progress' | 'completed';
+  xpEarned?: number;
+  quizScore?: number;
+  completedAt?: any;                                    // Firestore Timestamp
+}
+
+/** Leçon partagée publiquement sous sharedLessons/{shareId} */
+export interface SharedLesson {
+  id: string;
+  ownerUid: string;
+  lessonContent: LessonContent;
+  theme: string;
+  topic: string;
+  title: string;
+  createdAt: any;                                       // Firestore Timestamp
+  viewCount: number;
+}
+
 // ─────────────────────────────────────────────
 // Quiz
 // ─────────────────────────────────────────────

@@ -30,6 +30,8 @@ import type {
   DailyStats,
   CustomCourse,
   CourseQuestion,
+  DailyChallenge,
+  SharedLesson,
 } from './types';
 import { getLevelForXP, computeStreak, getTodayString } from './gamification';
 
@@ -522,3 +524,82 @@ export async function deleteCustomCourse(
   console.log('[FIRESTORE] Suppression cours:', courseId);
   await deleteDoc(doc(db, 'users', uid, 'customCourses', courseId));
 }
+
+// ─────────────────────────────────────────────
+// DÉFI DU JOUR — users/{uid}/dailyChallenge/{date}
+// ─────────────────────────────────────────────
+
+/** Récupère le défi du jour pour l'utilisateur (ou null si pas encore créé) */
+export async function getTodayChallenge(uid: string): Promise<DailyChallenge | null> {
+  const today = getTodayString();
+  const ref = doc(db, 'users', uid, 'dailyChallenge', today);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return null;
+  console.log('[FIRESTORE] Défi du jour chargé:', snap.data().status);
+  return snap.data() as DailyChallenge;
+}
+
+/** Crée ou met à jour le défi du jour */
+export async function saveTodayChallenge(
+  uid: string,
+  data: Partial<DailyChallenge>
+): Promise<void> {
+  const today = getTodayString();
+  const ref = doc(db, 'users', uid, 'dailyChallenge', today);
+  const snap = await getDoc(ref);
+  if (snap.exists()) {
+    console.log('[FIRESTORE] MAJ défi du jour:', data);
+    await updateDoc(ref, data as any);
+  } else {
+    console.log('[FIRESTORE] Création défi du jour:', today);
+    await setDoc(ref, { date: today, ...data });
+  }
+}
+
+// ─────────────────────────────────────────────
+// LEÇONS PARTAGÉES — sharedLessons/{shareId} (collection racine publique)
+// ─────────────────────────────────────────────
+
+import type { LessonContent } from './types';
+
+/**
+ * Copie le contenu d'une leçon dans la collection publique sharedLessons.
+ * @returns L'ID du document partagé
+ */
+export async function shareLesson(
+  lesson: LessonContent,
+  ownerUid: string,
+  theme: string
+): Promise<string> {
+  console.log('[FIRESTORE] Partage de la leçon:', lesson.title);
+  const ref = collection(db, 'sharedLessons');
+  const docRef = await addDoc(ref, {
+    ownerUid,
+    lessonContent: lesson,
+    theme,
+    topic: lesson.topic,
+    title: lesson.title,
+    createdAt: serverTimestamp(),
+    viewCount: 0,
+  });
+  console.log('[FIRESTORE] Leçon partagée avec l\'ID:', docRef.id);
+  return docRef.id;
+}
+
+/** Récupère une leçon partagée (accessible sans authentification) */
+export async function getSharedLesson(shareId: string): Promise<SharedLesson | null> {
+  const snap = await getDoc(doc(db, 'sharedLessons', shareId));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() } as SharedLesson;
+}
+
+/** Incrémente le compteur de vues d'une leçon partagée */
+export async function incrementShareViewCount(shareId: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'sharedLessons', shareId), { viewCount: increment(1) });
+  } catch {
+    // Silencieux : la vue n'est pas critique
+    console.warn('[FIRESTORE] Impossible d\'incrémenter les vues:', shareId);
+  }
+}
+

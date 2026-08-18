@@ -15,7 +15,7 @@ import Navbar from '@/components/layout/Navbar';
 import LessonReader from '@/components/features/LessonReader';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/components/ui/Toast';
-import { saveLesson, completeLesson, addXP, unlockBadges, recordDailyStats, toggleFavorite } from '@/lib/firestore';
+import { saveLesson, completeLesson, addXP, unlockBadges, recordDailyStats, toggleFavorite, saveTodayChallenge } from '@/lib/firestore';
 import { checkNewBadges, getBadgeById, XP_REWARDS } from '@/lib/gamification';
 import type { LessonContent } from '@/lib/types';
 
@@ -30,6 +30,8 @@ export default function LessonPage() {
   const [isFavorite,  setIsFavorite]  = useState(false);
   // isCompleted = true dès le mount si la leçon était déjà sauvegardée et COMPLÉTÉE
   const [isCompleted, setIsCompleted] = useState(false);
+  // Mode défi du jour : XP doublé
+  const [isChallenge, setIsChallenge] = useState(false);
 
   // ── Chargement depuis sessionStorage ──────────────────────────────────
   useEffect(() => {
@@ -48,6 +50,7 @@ export default function LessonPage() {
     setLessonData(JSON.parse(stored));
     setLessonId(storedId);
     setIsFavorite(storedFav);
+    setIsChallenge(sessionStorage.getItem('isChallenge') === 'true');
 
     if (lessonStatus === 'completed') {
       console.log('[LESSON] Leçon déjà complétée, on marque isCompleted=true pour bloquer la fraude XP');
@@ -101,18 +104,29 @@ export default function LessonPage() {
       }
       sessionStorage.setItem('lessonStatus', 'completed');
 
-      // 2. XP + stats quotidiennes
-      await addXP(user.uid, XP_REWARDS.LESSON_READ);
-      await recordDailyStats(user.uid, XP_REWARDS.LESSON_READ);
+      // 2. XP + stats quotidiennes (doublé si mode challenge)
+      const xpAmount = isChallenge ? XP_REWARDS.LESSON_READ * 2 : XP_REWARDS.LESSON_READ;
+      await addXP(user.uid, xpAmount);
+      await recordDailyStats(user.uid, xpAmount);
 
-      // 3. Refresh profil puis badges
+      // 3. Si mode challenge : mise à jour du défi en Firestore
+      if (isChallenge) {
+        console.log('[LESSON] Mode challenge détecté — sauvegarde du défi');
+        await saveTodayChallenge(user.uid, {
+          status: 'in_progress', // serà completed après le quiz
+          lessonId,
+          xpEarned: xpAmount,
+        });
+      }
+
+      // 4. Refresh profil puis badges
       await refreshProfile();
 
       if (userProfile) {
         const newBadgeIds = checkNewBadges({
           ...userProfile,
           totalLessonsCompleted: userProfile.totalLessonsCompleted + 1,
-          xp: userProfile.xp + XP_REWARDS.LESSON_READ,
+          xp: userProfile.xp + xpAmount,
         });
         if (newBadgeIds.length > 0) {
           await unlockBadges(user.uid, newBadgeIds);
@@ -123,13 +137,18 @@ export default function LessonPage() {
         }
       }
 
-      addToast(`⚡ +${XP_REWARDS.LESSON_READ} XP — Leçon terminée !`, 'xp');
+      addToast(
+        isChallenge
+          ? `⚡ +${xpAmount} XP — Défi du jour : leçon terminée !`
+          : `⚡ +${xpAmount} XP — Leçon terminée !`,
+        'xp'
+      );
     } catch (err) {
       console.error('[LESSON] Erreur complétion:', err);
       addToast('Erreur lors de la sauvegarde', 'error');
       setIsCompleted(false); // Permet de réessayer
     }
-  }, [user, lessonData, isCompleted, params.theme, userProfile, refreshProfile, addToast]);
+  }, [user, lessonData, isCompleted, isChallenge, params.theme, userProfile, refreshProfile, addToast]);
 
   const [hasGoneDeeper, setHasGoneDeeper] = useState(false);
 
