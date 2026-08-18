@@ -33,9 +33,10 @@ export default function HistoryPage() {
       if (!user) return;
       console.log('[HISTORY] Chargement historique complet pour:', user.uid);
       try {
-        // On récupère les 200 dernières leçons (max raisonnable)
-        const all = await getRecentLessons(user.uid, 200);
-        const allQuiz = await getRecentQuizResults(user.uid, 200);
+        // BUG 7 FIX — Limiter à 50 documents au lieu de 200 pour éviter surcharge Firestore
+        // (TODO futur : implémenter la pagination avec curseur Firestore startAfter)
+        const all = await getRecentLessons(user.uid, 50);
+        const allQuiz = await getRecentQuizResults(user.uid, 50);
         
         // Tri par date décroissante
         const sorted = all.sort((a, b) => {

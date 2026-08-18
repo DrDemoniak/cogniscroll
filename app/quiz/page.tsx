@@ -139,13 +139,16 @@ export default function QuizPage() {
         console.log(`[QUIZ] ${wrongAnswers.length} cartes de révision créées`);
       }
 
-      // 4. Vérification des nouveaux badges
+      // 4. Vérification des nouveaux badges avec le profil FRAIS (après refresh)
       await refreshProfile();
-      if (userProfile) {
-        const newBadgeIds = checkNewBadges({
-          ...userProfile,
-          xp: userProfile.xp + xpEarned,
-        });
+      // On recalcule avec les données du profil mis à jour incluant le nouvel XP
+      const freshProfileForBadges = userProfile ? {
+        ...userProfile,
+        xp: userProfile.xp + xpEarned,
+        totalLessonsCompleted: userProfile.totalLessonsCompleted + 1,
+      } : null;
+      if (freshProfileForBadges) {
+        const newBadgeIds = checkNewBadges(freshProfileForBadges);
         if (newBadgeIds.length > 0) {
           await unlockBadges(user.uid, newBadgeIds);
           newBadgeIds.forEach(id => {

@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import AuthGuard from '@/components/layout/AuthGuard';
@@ -20,6 +21,7 @@ import type { SavedLesson } from '@/lib/types';
 export default function DashboardPage() {
   const { user, userProfile, refreshProfile } = useAuth();
   const { addToast } = useToast();
+  const router = useRouter();
 
   const [recentLessons, setRecentLessons] = useState<SavedLesson[]>([]);
   const [inProgressLesson, setInProgressLesson] = useState<SavedLesson | null>(null);
@@ -191,7 +193,8 @@ export default function DashboardPage() {
                   sessionStorage.setItem('currentLessonId', inProgressLesson.id);
                   sessionStorage.setItem('isFavorite', String(inProgressLesson.isFavorite));
                   sessionStorage.setItem('lessonStatus', 'in_progress');
-                  window.location.href = `/learn/${inProgressLesson.theme}/lesson`;
+                  // BUG 8 FIX — Utiliser router.push au lieu de window.location.href (SPA)
+                  router.push(`/learn/${inProgressLesson.theme}/lesson`);
                 }}
               >
                 <span>📖 Continuer ma leçon</span>

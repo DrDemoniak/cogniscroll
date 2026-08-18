@@ -353,10 +353,12 @@ export async function getDueReviewCards(uid: string): Promise<ReviewCard[]> {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as ReviewCard);
 }
 
-/** Récupère toutes les cartes de révision pour la pratique libre */
+/** Récupère toutes les cartes de révision pour la pratique libre (triées par urgence) */
 export async function getAllReviewCards(uid: string, maxResults = 50): Promise<ReviewCard[]> {
+  // BUG 12 FIX — Tri par nextReviewAt pour prioriser les cartes les plus urgentes
   const q = query(
     collection(db, 'users', uid, 'reviews'),
+    orderBy('nextReviewAt', 'asc'),
     limit(maxResults)
   );
   const snap = await getDocs(q);

@@ -6,7 +6,7 @@
  * Fournit l'utilisateur courant et les fonctions auth à toute l'app.
  */
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   User,
   signInWithEmailAndPassword,
@@ -50,6 +50,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  // Flag pour bloquer loadProfile pendant la création du profil Firestore (race condition fix)
+  const isCreatingProfileRef = useRef(false);
 
   // Chargement du profil Firestore
   const loadProfile = async (firebaseUser: User) => {
@@ -73,7 +75,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
-        await loadProfile(firebaseUser);
+        // Ne pas charger le profil si on est en train de le créer (race condition)
+        if (!isCreatingProfileRef.current) {
+          await loadProfile(firebaseUser);
+        }
       } else {
         setUserProfile(null);
       }
@@ -92,10 +97,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // ── Inscription ───────────────────────────────
   const register = async (email: string, password: string, displayName: string) => {
     console.log('[AUTH] Inscription:', email, displayName);
-    const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(cred.user, { displayName });
-    // Création du profil Firestore
-    await createUserProfile(cred.user.uid, email, displayName);
+    // On bloque le listener avant de déclencher onAuthStateChanged
+    isCreatingProfileRef.current = true;
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName });
+      // Création du profil Firestore AVANT de lever le flag
+      await createUserProfile(cred.user.uid, email, displayName);
+      console.log('[AUTH] Profil Firestore créé, chargement du profil...');
+      // Chargement manuel après création garantie
+      await loadProfile(cred.user);
+    } finally {
+      isCreatingProfileRef.current = false;
+      setLoading(false);
+    }
   };
 
   // ── Connexion Google ──────────────────────────

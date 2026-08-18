@@ -48,12 +48,15 @@ export default function SettingsPage() {
     console.log('[SETTINGS] Sauvegarde:', { dailyGoal, dyslexicFont, audioSpeed, darkMode });
 
     try {
-      await updateSettings(user.uid, {
-        dyslexicFont,
-        audioSpeed,
-        colorTheme: darkMode ? 'dark' : 'light',
+      // BUG 9 FIX — Un seul updateDoc au lieu de deux écritures séquentielles
+      await updateUserProfile(user.uid, {
+        dailyGoal,
+        settings: {
+          dyslexicFont,
+          audioSpeed,
+          colorTheme: darkMode ? 'dark' : 'light',
+        },
       });
-      await updateUserProfile(user.uid, { dailyGoal });
       await refreshProfile();
       addToast('Paramètres sauvegardés ✓', 'success');
     } catch (err) {

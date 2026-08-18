@@ -78,10 +78,17 @@ export default function LessonReader({
         audioRef.current.pause();
         audioRef.current.src = '';
       }
+      // Révoquer le Blob URL pour libérer la mémoire
+      if (audioBlobUrlRef.current) {
+        URL.revokeObjectURL(audioBlobUrlRef.current);
+        audioBlobUrlRef.current = null;
+      }
     };
   }, []);
 
   // ── Audio TTS Google ────────────────────────────────────────────────────
+  const audioBlobUrlRef = useRef<string | null>(null); // Pour révoquer proprement le Blob URL
+
   const handleAudioToggle = useCallback(async () => {
     if (isPlaying && audioRef.current) {
       audioRef.current.pause();
@@ -97,12 +104,22 @@ export default function LessonReader({
     }
 
     setAudioLoading(true);
-    const text = [
+
+    // BUG 6 FIX — Tronquer à 4800 chars pour ne pas dépasser la limite TTS de 5000 octets
+    const MAX_TTS_CHARS = 4800;
+    const rawText = [
       lesson.title + '.',
       ...lesson.sections.flatMap(s => [s.title + '.', s.content]),
       'Le saviez-vous ? ' + lesson.didYouKnow,
       'En résumé : ' + lesson.summary,
     ].join(' ');
+    const text = rawText.length > MAX_TTS_CHARS
+      ? rawText.slice(0, MAX_TTS_CHARS) + '...'
+      : rawText;
+
+    if (rawText.length > MAX_TTS_CHARS) {
+      console.warn('[LESSON_READER] Texte tronqué pour TTS:', rawText.length, '→', MAX_TTS_CHARS, 'chars');
+    }
 
     try {
       const res = await fetch('/api/tts', {
@@ -116,7 +133,13 @@ export default function LessonReader({
       const byteChars   = atob(audioContent);
       const byteNumbers = Array.from(byteChars).map(c => c.charCodeAt(0));
       const blob        = new Blob([new Uint8Array(byteNumbers)], { type: 'audio/mp3' });
-      const url         = URL.createObjectURL(blob);
+
+      // BUG 2 FIX — Révoquer l'ancienne Blob URL avant d'en créer une nouvelle
+      if (audioBlobUrlRef.current) {
+        URL.revokeObjectURL(audioBlobUrlRef.current);
+      }
+      const url = URL.createObjectURL(blob);
+      audioBlobUrlRef.current = url;
 
       const audio = new Audio(url);
       audioRef.current = audio;
@@ -126,7 +149,7 @@ export default function LessonReader({
       setIsPlaying(true);
     } catch (err) {
       console.error('[LESSON_READER] Erreur TTS:', err);
-      alert("Impossible de générer l'audio.");
+      // Pas d'alert() — trop intrusif. Un log suffit, l'utilisateur voit que ça ne marche pas.
     } finally {
       setAudioLoading(false);
     }
@@ -154,14 +177,21 @@ export default function LessonReader({
     console.log('[LESSON_READER] Chargement approfondissement déroulant pour:', lesson.topic);
 
     try {
+      // BUG 14 FIX — Inclure un résumé de la leçon actuelle pour éviter les redondances
+      const currentLessonContext = [
+        `Résumé déjà couvert : ${lesson.summary}`,
+        `Sections déjà traitées : ${lesson.sections.map(s => s.title).join(', ')}`,
+      ].join('\n');
+
       const res = await fetch('/api/generate-lesson', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           theme: lesson.theme,
-          topic: `${lesson.topic} — détails et faits avancés`,
+          topic: `${lesson.topic} — aspects avancés non couverts par : "${lesson.title}"`,
           themeId: lesson.theme,
           mode: 'approfondi',
+          context: currentLessonContext, // contexte pour éviter redondances
         }),
       });
       if (!res.ok) throw new Error('API error');

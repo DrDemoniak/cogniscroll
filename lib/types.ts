@@ -50,6 +50,10 @@ export interface LessonContent {
   sections: LessonSection[];
   didYouKnow: string;
   summary: string;
+  // Champs optionnels enrichis par la génération Gemini + Pexels
+  images?: Array<{ url: string; thumb: string; alt: string; credit: string; creditUrl: string }>;
+  sources?: Array<{ title: string; url: string }>;
+  youtubeQuery?: string;
 }
 
 /** Leçon sauvegardée dans Firestore sous users/{uid}/lessons/{id} */

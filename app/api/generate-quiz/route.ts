@@ -112,11 +112,27 @@ correctIndex est l'index (0-3) de la bonne réponse dans le tableau options.
     }
 
     const result = await model.generateContent(prompt);
-    const text = result.response.text();
+
+    // Vérification du safety filter
+    if (result.response.candidates?.[0]?.finishReason === 'SAFETY') {
+      console.error('[API] generate-quiz bloqué par le filtre de sécurité Gemini');
+      return NextResponse.json({ error: 'Contenu bloqué par le filtre de sécurité' }, { status: 403 });
+    }
+
+    let text: string;
+    try {
+      text = result.response.text();
+    } catch (textErr) {
+      console.error('[API] Impossible de lire la réponse Gemini (safety ?):', textErr);
+      return NextResponse.json({ error: 'Réponse quiz indisponible' }, { status: 500 });
+    }
 
     let quizData;
     try {
-      quizData = JSON.parse(text);
+      // Nettoyage robuste : extrait le premier objet JSON valide même si Gemini ajoute du markdown
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      const cleanText = jsonMatch ? jsonMatch[0] : text;
+      quizData = JSON.parse(cleanText);
     } catch {
       console.error('[API] Erreur parsing quiz JSON:', text.slice(0, 200));
       return NextResponse.json(

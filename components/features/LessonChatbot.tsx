@@ -154,7 +154,10 @@ export default function LessonChatbot({ lessonContent }: { lessonContent: Lesson
               type="text"
               value={input}
               onChange={e => setInput(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleSend()}
+              onKeyDown={e => {
+              // BUG 13 FIX — Vérifier isComposing pour les claviers IME (mobile, asiatique)
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSend();
+            }}
               placeholder="Pose ta question..."
               className="form-input"
               style={{ flex: 1, padding: 'var(--space-2)', fontSize: '0.9rem' }}

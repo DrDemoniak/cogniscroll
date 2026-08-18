@@ -409,6 +409,8 @@ export default function ThemePage({ params }: { params: Promise<{ theme: string 
       sessionStorage.setItem('currentLessonId', savedId);
       sessionStorage.setItem('isFavorite',      'false');
       sessionStorage.setItem('lessonStatus',    'in_progress');
+      // BUG 5 FIX — Vider les questions du chatbot de la leçon précédente pour éviter la pollution
+      sessionStorage.removeItem('customQuizQuestions');
 
       console.log('[THEME] Leçon générée (et sauvegardée en cours):', lesson.title, savedId);
       router.push(`/learn/${themeId}/lesson`);

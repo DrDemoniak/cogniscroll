@@ -1,0 +1,53 @@
+rules_version = '2';
+
+/**
+ * Règles de sécurité Firestore — CogniScroll
+ *
+ * Principe fondamental : chaque utilisateur ne peut lire et écrire
+ * QUE ses propres données, identifiées par son UID Firebase Auth.
+ *
+ * Structure de la base :
+ *   users/{userId}                      → profil utilisateur
+ *   users/{userId}/lessons/{lessonId}   → leçons sauvegardées
+ *   users/{userId}/quizResults/{id}     → résultats de quiz
+ *   users/{userId}/reviews/{cardId}     → cartes de révision espacée
+ *   users/{userId}/dailyStats/{date}    → statistiques journalières
+ *   users/{userId}/customCourses/{id}   → cours personnalisés
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Données utilisateur ──────────────────────────────────────────────
+    // Chaque document et sous-collection sous users/{userId} est strictement
+    // réservé à l'utilisateur authentifié dont l'UID correspond.
+    match /users/{userId} {
+
+      // Lecture/écriture du profil principal
+      allow read, write: if isOwner(userId);
+
+      // Toutes les sous-collections (lessons, quizResults, reviews, etc.)
+      match /{subcollection}/{docId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Sous-sous-collections (sécurité en profondeur)
+      match /{subcollection}/{docId}/{rest=**} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ─── Refus par défaut ─────────────────────────────────────────────────
+    // Tout document non couvert par les règles ci-dessus est refusé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Fonction helper ──────────────────────────────────────────────────
+    // Vérifie que la requête provient d'un utilisateur authentifié
+    // ET que son UID correspond au document ciblé.
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

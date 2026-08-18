@@ -62,10 +62,26 @@ export default function FavoritesPage() {
   // On stocke le LessonContent (pas le SavedLesson entier) dans sessionStorage
   const handleOpenLesson = (lesson: SavedLesson) => {
     console.log('[FAVORITES] Ouverture leçon:', lesson.content?.title);
-    sessionStorage.setItem('currentLesson',   JSON.stringify(lesson.content));
+
+    // BUG 15 FIX — Valeurs par défaut robustes pour la rétrocompatibilité des anciens formats
+    const safeContent = {
+      title: lesson.content?.title || lesson.topic || 'Leçon',
+      theme: lesson.content?.theme || lesson.theme || '',
+      topic: lesson.content?.topic || lesson.topic || '',
+      estimatedMinutes: lesson.content?.estimatedMinutes || 5,
+      difficulty: lesson.content?.difficulty || 'débutant',
+      sections: Array.isArray(lesson.content?.sections) ? lesson.content.sections : [],
+      didYouKnow: lesson.content?.didYouKnow || '',
+      summary: lesson.content?.summary || '',
+      images: lesson.content?.images || [],
+      sources: lesson.content?.sources || [],
+      youtubeQuery: lesson.content?.youtubeQuery || '',
+    };
+
+    sessionStorage.setItem('currentLesson',   JSON.stringify(safeContent));
     sessionStorage.setItem('currentLessonId', lesson.id);
-    // La leçon était déjà sauvegardée, donc on préserve le statut favori
     sessionStorage.setItem('isFavorite', 'true');
+    sessionStorage.setItem('lessonStatus', lesson.status || 'completed');
     // Navigue vers le bon thème
     router.push(`/learn/${lesson.theme}/lesson`);
   };
