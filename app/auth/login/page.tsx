@@ -1,5 +1,6 @@
 'use client';
 
+import ThemeMotif from '@/components/ui/ThemeMotif';
 import LoginForm from '@/components/auth/LoginForm';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
@@ -23,12 +24,13 @@ export default function LoginPage() {
   console.log('[AUTH] Affichage de la page Login');
 
   return (
-    <div className="auth-page flex h-screen container items-center justify-center">
-      <div className="auth-left hidden md:flex flex-col justify-center flex-1 p-8">
+    <div className="auth-page">
+      <div className="auth-left" style={{ background: 'var(--theme-litterature)' }}>
+        <ThemeMotif themeId="litterature" />
         <h1 className="text-4xl font-bold mb-4">Bon retour !</h1>
         <p className="text-lg">Prêt à continuer ton apprentissage avec CogniScroll ?</p>
       </div>
-      <div className="auth-right flex-1 p-8 card card-glass max-w-md w-full">
+      <div className="auth-right">
         <LoginForm />
         <div className="mt-4 text-center">
           <p className="text-sm">

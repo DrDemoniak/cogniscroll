@@ -14,7 +14,7 @@ export default function BadgeCollection({ earnedBadges }: { earnedBadges: string
         const earned = earnedBadges.includes(badge.id);
         return (
           <div key={badge.id} className={`badge-item ${earned ? 'earned' : 'locked'} badge-rarity-${badge.rarity}`}>
-            <div style={{ fontSize: '2rem', filter: earned ? 'none' : 'grayscale(100%)' }}>{badge.emoji}</div>
+            <div className="medal" aria-hidden="true">{badge.name.split(/[\s\-']+/).filter(w => /^[A-ZÀ-Ý]/.test(w)).map(w => w[0]).slice(0, 2).join('')}</div>
             <h4>{badge.name}</h4>
             <p style={{fontSize: '0.8rem'}}>{badge.description}</p>
           </div>

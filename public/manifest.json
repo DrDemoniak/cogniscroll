@@ -1,11 +1,11 @@
 {
   "name": "CogniScroll",
   "short_name": "CogniScroll",
-  "description": "Apprends en scrollant — micro-learning propulsé par l'IA",
+  "description": "Apprends en scrollant — des leçons, des quiz et des révisions",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07071A",
-  "theme_color": "#6C47FF",
+  "background_color": "#EFF2F0",
+  "theme_color": "#0E5A47",
   "orientation": "portrait",
   "icons": [
     {

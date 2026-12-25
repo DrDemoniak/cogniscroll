@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
 
     const prompt = `
 Génère une liste de 10 NOUVEAUX sujets intéressants, spécifiques et originaux pour des fiches de culture générale sur le thème : "${themeName}".
-Les sujets doivent être en français.
+Les sujets doivent être en français, réels, documentés, précis, et varier les époques, les pays et les angles. Formulation simple, sans titre accrocheur.
 
 IMPORTANT: NE PROPOSE PAS ces sujets qui ont déjà été traités :
 ${(doneTopics || []).map((t: string) => '- ' + t).join('\n')}

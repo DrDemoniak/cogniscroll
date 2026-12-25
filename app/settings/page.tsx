@@ -58,7 +58,7 @@ export default function SettingsPage() {
         },
       });
       await refreshProfile();
-      addToast('Paramètres sauvegardés ✓', 'success');
+      addToast('Paramètres sauvegardés ', 'success');
     } catch (err) {
       console.error('[SETTINGS] Erreur sauvegarde:', err);
       addToast('Erreur lors de la sauvegarde', 'error');
@@ -85,7 +85,7 @@ export default function SettingsPage() {
 
           <div className="page-header">
             <h1 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-              ⚙️ Paramètres
+              Paramètres
             </h1>
           </div>
 
@@ -192,7 +192,7 @@ export default function SettingsPage() {
                 onClick={logout}
                 style={{ width: '100%', justifyContent: 'center' }}
               >
-                🚪 Se déconnecter
+                Se déconnecter
               </button>
             </div>
             <div className="settings-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--space-3)', marginTop: 'var(--space-2)' }}>
@@ -200,7 +200,7 @@ export default function SettingsPage() {
                 La réinitialisation supprimera définitivement ta progression (XP, badges, leçons).
               </p>
               <button className="btn btn-danger btn-sm" onClick={handleResetData} style={{ width: '100%', justifyContent: 'center' }}>
-                🗑️ Réinitialiser ma progression
+                Réinitialiser ma progression
               </button>
             </div>
           </div>
@@ -215,7 +215,7 @@ export default function SettingsPage() {
               {isSaving ? (
                 <><span className="spinner" style={{ width: 18, height: 18, borderWidth: 2 }} /> Sauvegarde...</>
               ) : (
-                '💾 Enregistrer les modifications'
+                'Enregistrer les modifications'
               )}
             </button>
           </div>

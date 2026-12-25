@@ -60,7 +60,7 @@ export async function createUserProfile(
     settings: {
       dyslexicFont: false,
       audioSpeed: 1,
-      colorTheme: 'dark',
+      colorTheme: 'light',
     },
     badges: [],
     createdAt: serverTimestamp(),
@@ -168,6 +168,18 @@ export async function startLesson(
     completedAt: null,
   });
   return docRef.id;
+}
+
+/** Met à jour le contenu d'une leçon (vidéos trouvées, axe exploré) */
+export async function updateLessonContent(
+  uid: string,
+  lessonId: string,
+  content: SavedLesson['content']
+): Promise<void> {
+  // Passage par JSON : Firestore refuse les valeurs undefined
+  await updateDoc(doc(db, 'users', uid, 'lessons', lessonId), {
+    content: JSON.parse(JSON.stringify(content)),
+  });
 }
 
 /** Marque une leçon comme complétée et attribue l'XP/statistiques */

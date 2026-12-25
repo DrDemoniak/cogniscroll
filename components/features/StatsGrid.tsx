@@ -18,17 +18,16 @@ export default function StatsGrid({ totalLessons, totalXP, streak, level }: Stat
   console.log('[STATS_GRID] Render:', { totalLessons, totalXP, streak, level });
 
   const stats = [
-    { label: 'Leçons complétées', value: totalLessons, icon: '📚' },
-    { label: 'XP total',          value: totalXP,       icon: '⚡' },
-    { label: 'Streak actuel',     value: `${streak}j`,  icon: '🔥' },
-    { label: 'Niveau',            value: level,          icon: '🎓' },
+    { label: 'Leçons complétées', value: totalLessons },
+    { label: 'XP total',          value: totalXP },
+    { label: "Jours d'affilée",     value: streak },
+    { label: 'Niveau',            value: level },
   ];
 
   return (
     <div className="stats-grid">
       {stats.map((s) => (
         <div key={s.label} className="stat-card">
-          <span style={{ fontSize: '1.5rem' }}>{s.icon}</span>
           <div className="stat-value">{s.value}</div>
           <div className="stat-label">{s.label}</div>
         </div>

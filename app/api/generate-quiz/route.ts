@@ -74,7 +74,7 @@ Retourne UNIQUEMENT un JSON valide (sans markdown, pas de \`\`\`json) :
 
       // Construit un résumé de la leçon pour le contexte Gemini
       const lessonContext = lessonSections
-        .map((s: any) => `${s.title}: ${s.content?.slice(0, 300) || s.content}`)
+        .map((s: any) => `${s.title}: ${(s.content || '').slice(0, 1200)}`)
         .join('\n');
 
       console.log(`[API] Génération quiz pour "${lessonTitle}" (${numQuestions} questions)`);

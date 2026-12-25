@@ -64,7 +64,6 @@ export default function RegisterForm() {
       </form>
       <div className="auth-divider">ou</div>
       <GoogleButton onError={setError} />
-      <div style={{marginTop: '1rem'}}>Déjà un compte ? <Link href="/auth/login">Se connecter</Link></div>
     </div>
   );
 }

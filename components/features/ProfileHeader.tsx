@@ -22,7 +22,7 @@ export default function ProfileHeader({ name, email, createdAt }: ProfileHeaderP
   // Formatage de la date d'inscription
   const joinDate = createdAt?.toDate
     ? createdAt.toDate().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long' })
-    : 'Membre récent';
+    : null;
 
   return (
     <div className="card" style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
@@ -39,7 +39,7 @@ export default function ProfileHeader({ name, email, createdAt }: ProfileHeaderP
         {email}
       </p>
       <span className="badge badge-surface">
-        📅 Membre depuis {joinDate}
+        {joinDate ? `Membre depuis ${joinDate}` : 'Membre récent'}
       </span>
     </div>
   );

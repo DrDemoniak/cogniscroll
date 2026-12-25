@@ -10,7 +10,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthGuard from '@/components/layout/AuthGuard';
+import Icon from '@/components/ui/Icon';
 import Navbar from '@/components/layout/Navbar';
+import { getThemeById } from '@/lib/themes';
 import { useAuth } from '@/lib/auth-context';
 import { getFavoriteLessons, toggleFavorite } from '@/lib/firestore';
 import { useToast } from '@/components/ui/Toast';
@@ -51,7 +53,7 @@ export default function FavoritesPage() {
     try {
       await toggleFavorite(user.uid, lesson.id, false);
       setFavorites(prev => prev.filter(f => f.id !== lesson.id));
-      addToast('💔 Retiré des favoris', 'success');
+      addToast('Retiré des favoris', 'success');
     } catch (err) {
       console.error('[FAVORITES] Erreur retrait:', err);
       addToast('Erreur lors du retrait', 'error');
@@ -65,6 +67,7 @@ export default function FavoritesPage() {
 
     // BUG 15 FIX — Valeurs par défaut robustes pour la rétrocompatibilité des anciens formats
     const safeContent = {
+      ...lesson.content,
       title: lesson.content?.title || lesson.topic || 'Leçon',
       theme: lesson.content?.theme || lesson.theme || '',
       topic: lesson.content?.topic || lesson.topic || '',
@@ -102,7 +105,7 @@ export default function FavoritesPage() {
       <div className="page-wrapper">
         <main className="page-content">
           <div style={{ marginBottom: 'var(--space-8)' }}>
-            <h1>Mes Favoris ❤️</h1>
+            <h1>Mes Favoris </h1>
             {!loading && (
               <p className="text-muted">
                 {favorites.length} leçon{favorites.length > 1 ? 's' : ''} sauvegardée{favorites.length > 1 ? 's' : ''}
@@ -125,7 +128,7 @@ export default function FavoritesPage() {
                 >
                   {/* Badge thème */}
                   <span className="badge badge-primary" style={{ marginBottom: 'var(--space-3)', display: 'inline-block' }}>
-                    {fav.theme}
+                    {getThemeById(fav.theme)?.name ?? fav.theme}
                   </span>
 
                   {/* Titre — le bon champ est content.title */}
@@ -136,16 +139,16 @@ export default function FavoritesPage() {
                   {/* Infos */}
                   <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
                     {fav.content?.estimatedMinutes && (
-                      <span className="text-muted text-sm">⏱️ {fav.content.estimatedMinutes} min</span>
+                      <span className="text-muted text-sm">{fav.content.estimatedMinutes} min</span>
                     )}
                     {fav.content?.difficulty && (
-                      <span className="text-muted text-sm">💪 {fav.content.difficulty}</span>
+                      <span className="text-muted text-sm">{fav.content.difficulty}</span>
                     )}
                   </div>
 
                   {/* Date — le bon champ est completedAt */}
                   <p className="text-muted text-sm">
-                    📅 {formatDate(fav.completedAt)}
+                    {formatDate(fav.completedAt)}
                   </p>
 
                   {/* Bouton retrait */}
@@ -165,18 +168,19 @@ export default function FavoritesPage() {
                     onMouseLeave={e => (e.currentTarget.style.opacity = '0.5')}
                     onClick={e => handleRemove(e, fav)}
                     title="Retirer des favoris"
+                    aria-label="Retirer des favoris"
                   >
-                    💔
+                    <Icon name="trash" />
                   </button>
                 </div>
               ))}
             </div>
           ) : (
             <div className="empty-state card card-glass" style={{ padding: 'var(--space-16)', textAlign: 'center' }}>
-              <div className="empty-state-icon">📭</div>
+              <div className="empty-state-icon"></div>
               <div className="empty-state-title">Aucun favori</div>
               <p className="empty-state-desc">
-                Lors de la lecture d'une leçon, clique sur 🤍 pour l'ajouter ici.
+                Lors de la lecture d'une leçon, touche « Ajouter aux favoris » pour la retrouver ici.
               </p>
               <button className="btn btn-primary" style={{ marginTop: 'var(--space-4)' }} onClick={() => router.push('/learn')}>
                 Découvrir les leçons

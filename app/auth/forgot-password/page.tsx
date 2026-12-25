@@ -1,3 +1,4 @@
+import ThemeMotif from '@/components/ui/ThemeMotif';
 import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
 
 /**
@@ -5,12 +6,13 @@ import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm';
  */
 export default function ForgotPasswordPage() {
   return (
-    <div className="auth-page flex h-screen container items-center justify-center">
-      <div className="auth-left hidden md:flex flex-col justify-center flex-1 p-8">
+    <div className="auth-page">
+      <div className="auth-left" style={{ background: 'var(--theme-philosophie)' }}>
+        <ThemeMotif themeId="philosophie" />
         <h1 className="text-4xl font-bold mb-4">Pas de panique !</h1>
         <p className="text-lg">On t&apos;aide à retrouver ton compte et ta progression.</p>
       </div>
-      <div className="auth-right flex-1 p-8 card card-glass max-w-md w-full">
+      <div className="auth-right">
         <ForgotPasswordForm />
       </div>
     </div>

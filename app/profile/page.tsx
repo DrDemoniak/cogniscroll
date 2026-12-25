@@ -35,12 +35,13 @@ export default function ProfilePage() {
 
   return (
     <AuthGuard>
+      <Navbar />
       <div className="page-wrapper">
         <main className="page-content container py-8">
-          
+
           <div className="flex justify-between items-center mb-8">
             <h1 className="text-3xl font-bold">Mon Profil</h1>
-            <Link href="/settings" className="btn btn-ghost">⚙️ Paramètres</Link>
+            <Link href="/settings" className="btn btn-ghost">Paramètres</Link>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -70,7 +71,7 @@ export default function ProfilePage() {
                 streak={userProfile.streak || 0}
                 level={userProfile.level || 1}
               />
-              
+
               <div className="card card-elevated p-6">
                 <h3 className="text-xl font-bold mb-4">Activité des 7 derniers jours</h3>
                 {weeklyData ? (

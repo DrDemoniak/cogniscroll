@@ -54,9 +54,6 @@ export default function LoginForm() {
       </form>
       <div className="auth-divider">ou</div>
       <GoogleButton onError={setError} />
-      <div style={{marginTop: '1rem'}}>
-        Pas encore de compte ? <Link href="/auth/register">S'inscrire</Link>
-      </div>
     </div>
   );
 }

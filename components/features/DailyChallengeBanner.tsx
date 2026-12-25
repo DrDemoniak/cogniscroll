@@ -110,7 +110,7 @@ export default function DailyChallengeBanner() {
       sessionStorage.removeItem('customQuizQuestions');
 
       console.log('[DAILY_CHALLENGE] Leçon générée, ID:', savedId);
-      addToast('⚡ Défi du jour commencé ! XP x2 si tu le termines.', 'xp');
+      addToast('Défi du jour commencé ! XP x2 si tu le termines.', 'xp');
       router.push(`/learn/${dailyTopic.themeId}/lesson`);
     } catch (err) {
       console.error('[DAILY_CHALLENGE] Erreur génération:', err);
@@ -137,107 +137,25 @@ export default function DailyChallengeBanner() {
   const isInProgress = challenge?.status === 'in_progress';
 
   return (
-    <div
-      className="card"
-      style={{
-        background: isCompleted
-          ? 'linear-gradient(135deg, oklch(0.35 0.08 145), oklch(0.28 0.06 160))'
-          : `linear-gradient(135deg, oklch(0.28 0.12 55), oklch(0.22 0.1 35))`,
-        border: isCompleted
-          ? '1px solid oklch(0.55 0.18 145 / 0.5)'
-          : '1px solid oklch(0.55 0.2 55 / 0.4)',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Bandeau "COMPLÉTÉ" */}
-      {isCompleted && (
-        <div style={{
-          position: 'absolute', top: 12, right: 12,
-          background: 'oklch(0.55 0.2 145)',
-          color: '#fff', padding: '2px 10px', borderRadius: 999,
-          fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.05em',
-        }}>
-          TERMINÉ ✓
-        </div>
-      )}
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-3)' }}>
-        <span style={{ fontSize: '1.8rem' }}>⚡</span>
-        <div>
-          <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'oklch(0.75 0.18 55)', fontWeight: 700 }}>
-            Défi du Jour
-          </div>
-          <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-            {dailyTopic.emoji} {dailyTopic.topic}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
-        {/* Thème */}
-        <span style={{
-          background: 'oklch(0.25 0.05 55 / 0.6)', border: '1px solid oklch(0.4 0.1 55 / 0.4)',
-          padding: '2px 10px', borderRadius: 999, fontSize: '0.75rem', color: 'oklch(0.8 0.1 55)',
-        }}>
-          {dailyTopic.themeName}
-        </span>
-
-        {/* XP potentiel */}
-        {!isCompleted && (
-          <span style={{
-            background: 'oklch(0.3 0.15 55 / 0.5)', border: '1px solid oklch(0.55 0.2 55 / 0.4)',
-            padding: '2px 10px', borderRadius: 999, fontSize: '0.75rem', color: 'oklch(0.9 0.2 55)',
-            fontWeight: 700,
-          }}>
-            ⚡ +{xpPotential} XP × 2
-          </span>
-        )}
-
-        {/* Score si complété */}
-        {isCompleted && challenge?.quizScore !== undefined && (
-          <span style={{
-            background: 'oklch(0.3 0.1 145 / 0.5)',
-            padding: '2px 10px', borderRadius: 999, fontSize: '0.75rem', color: 'oklch(0.85 0.15 145)',
-          }}>
-            Score quiz : {challenge.quizScore}% · +{challenge.xpEarned || 0} XP
-          </span>
+    <section className="challenge">
+      <div>
+        <p className="text-muted">Défi du jour, {dailyTopic.themeName}</p>
+        <h2>{dailyTopic.topic}</h2>
+        {isCompleted ? (
+          <p>
+            Terminé{challenge?.quizScore !== undefined && ` avec ${challenge.quizScore} % au quiz`}, +{challenge?.xpEarned || 0} XP. Un autre défi t&apos;attend demain.
+          </p>
+        ) : (
+          <p>
+            XP doublés, jusqu&apos;à {xpPotential * 2}. Encore <span style={{ fontVariantNumeric: 'tabular-nums' }}>{formatCountdown(countdown)}</span>
+          </p>
         )}
       </div>
-
-      {/* Compte à rebours */}
       {!isCompleted && (
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 'var(--space-3)' }}>
-          ⏱ Expire dans <strong style={{ color: 'oklch(0.8 0.18 55)', fontVariantNumeric: 'tabular-nums' }}>{formatCountdown(countdown)}</strong>
-        </div>
-      )}
-
-      {/* Bouton d'action */}
-      {!isCompleted && (
-        <button
-          className="btn btn-primary"
-          onClick={isInProgress ? handleResumeChallenge : handleStartChallenge}
-          disabled={generatingLesson}
-          style={{ width: '100%', justifyContent: 'center', gap: 8 }}
-        >
-          {generatingLesson ? (
-            <>
-              <span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} />
-              Génération de ton défi...
-            </>
-          ) : isInProgress ? (
-            '▶ Reprendre mon défi'
-          ) : (
-            '⚡ Relever le défi'
-          )}
+        <button className="btn btn-primary" onClick={isInProgress ? handleResumeChallenge : handleStartChallenge} disabled={generatingLesson}>
+          {generatingLesson ? 'La leçon s\'écrit...' : isInProgress ? 'Reprendre le défi' : 'Relever le défi'}
         </button>
       )}
-
-      {isCompleted && (
-        <div style={{ textAlign: 'center', color: 'oklch(0.75 0.15 145)', fontSize: '0.85rem', fontWeight: 600 }}>
-          🏆 Tu as relevé le défi d'aujourd'hui ! Reviens demain pour un nouveau défi.
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

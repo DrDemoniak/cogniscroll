@@ -24,14 +24,6 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
-// Icône selon le type de toast
-const TOAST_ICONS: Record<ToastType, string> = {
-  success: '✅',
-  error:   '❌',
-  xp:      '⚡',
-  badge:   '🏅',
-};
-
 /**
  * ToastProvider — Enveloppe l'application et rend les toasts disponibles globalement.
  * Doit être placé dans app/layout.tsx, à l'intérieur de AuthProvider.
@@ -61,7 +53,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role="alert"
             aria-live="polite"
           >
-            <span style={{ fontSize: '1.1rem' }}>{TOAST_ICONS[toast.type]}</span>
             <span>{toast.message}</span>
           </div>
         ))}

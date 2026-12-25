@@ -48,7 +48,7 @@ export default function StatsChart({ stats }: { stats: DailyStats[] }) {
                 style={{
                   height: count > 0 ? `${heightPercent}%` : '4px',
                   width: '100%',
-                  background: count > 0 ? 'linear-gradient(180deg, var(--primary, #3b82f6), var(--secondary, #8b5cf6))' : 'var(--border, #cbd5e1)',
+                  background: count > 0 ? 'var(--primary)' : 'var(--border, #cbd5e1)',
                   borderRadius: '4px',
                   transition: 'height 0.4s ease-in-out',
                 }}

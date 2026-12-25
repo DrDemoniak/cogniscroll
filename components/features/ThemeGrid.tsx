@@ -4,7 +4,7 @@ import React from 'react';
 
 // MOCK LOCAL SI LE FICHIER N'EXISTE PAS ENCORE
 const THEMES = [
-  { id: 'tech', name: 'Technologie', emoji: '💻', description: 'IA, web...', gradient: 'linear-gradient(45deg, #10b981, #3b82f6)' }
+  { id: 'tech', name: 'Technologie', emoji: '', description: 'IA, web...', gradient: 'linear-gradient(45deg, #10b981, #3b82f6)' }
 ];
 
 /**

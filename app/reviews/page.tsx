@@ -87,7 +87,7 @@ export default function ReviewsPage() {
       await recordDailyStats(user.uid, xp);
       await refreshProfile();
 
-      addToast(`🎉 Quiz de révision validé ! +${xp} XP`, 'xp');
+      addToast(`Quiz de révision validé ! +${xp} XP`, 'xp');
       setMode('select');
     } catch (err) {
       console.error('[REVIEWS] Erreur sauvegarde quiz révision:', err);
@@ -104,10 +104,10 @@ export default function ReviewsPage() {
           {mode === 'select' ? (
             <div>
               {/* En-tête */}
-              <div style={{ textAlign: 'center', marginBottom: 'var(--space-8)' }}>
-                <h1 style={{ fontSize: '2.2rem', marginBottom: 'var(--space-2)' }}>🧠 Espace Révisions</h1>
+              <div className="page-header">
+                <h1 style={{ fontSize: '2.2rem', marginBottom: 'var(--space-2)' }}>Révisions</h1>
                 <p className="text-muted" style={{ fontSize: '1.1rem' }}>
-                  Choisis ta méthode préférée pour ancrer tes connaissances dans le temps.
+                  Trois façons de retenir ce que tu as lu.
                 </p>
               </div>
 
@@ -117,48 +117,45 @@ export default function ReviewsPage() {
                 {/* Option 1 : Quiz de Révision Dynamique */}
                 <div
                   className="card card-glass card-clickable"
-                  style={{ padding: 'var(--space-8)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative' }}
+                  style={{ padding: 'var(--space-8)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', position: 'relative' }}
                   onClick={startDynamicQuiz}
                 >
-                  <div style={{ fontSize: '3.5rem', marginBottom: 'var(--space-4)' }}>🎯</div>
                   <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: 'var(--space-2)' }}>Quiz de Révision</h2>
                   <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: 'var(--space-6)', flex: 1 }}>
-                    Un QCM sur-mesure s'adaptant à tes **dernières leçons effectuées** (ADN, Histoire, Sciences...).
+                    Des questions tirées de tes dernières leçons.
                   </p>
                   <button className="btn btn-primary btn-lg" style={{ width: '100%' }} disabled={loadingQuiz}>
-                    {loadingQuiz ? '⏳ Génération du quiz...' : '🚀 Lancer le Quiz'}
+                    {loadingQuiz ? 'Génération du quiz...' : 'Lancer le Quiz'}
                   </button>
                 </div>
 
                 {/* Option 2 : Flash Cards */}
                 <div
                   className="card card-glass card-clickable"
-                  style={{ padding: 'var(--space-8)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}
+                  style={{ padding: 'var(--space-8)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}
                   onClick={() => router.push('/flashcards')}
                 >
-                  <div style={{ fontSize: '3.5rem', marginBottom: 'var(--space-4)' }}>🃏</div>
                   <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: 'var(--space-2)' }}>Flash Cards</h2>
                   <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: 'var(--space-6)', flex: 1 }}>
-                    Répétition espacée (SM-2) avec cartes 3D interactives pour une mémorisation à long terme.
+                    Les cartes reviennent au moment où tu risques de les oublier.
                   </p>
                   <button className="btn btn-secondary btn-lg" style={{ width: '100%' }}>
-                    ⚡ Réviser en Flash Cards
+                    Réviser en Flash Cards
                   </button>
                 </div>
 
-                {/* Option 3 : Révise tes cours (Wooflash) */}
+                {/* Option 3 : Révise tes cours */}
                 <div
                   className="card card-glass card-clickable"
-                  style={{ padding: 'var(--space-8)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: '1.5px solid var(--primary)' }}
+                  style={{ padding: 'var(--space-8)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}
                   onClick={() => router.push('/reviews/courses')}
                 >
-                  <div style={{ fontSize: '3.5rem', marginBottom: 'var(--space-4)' }}>📚</div>
                   <h2 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: 'var(--space-2)' }}>Révise tes cours</h2>
                   <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: 'var(--space-6)', flex: 1 }}>
-                    Importe ton **cours en PDF** et laisse l'IA créer tes Quiz et Flash Cards personnalisés.
+                    Importe ton cours en PDF et révise-le en quiz ou en cartes.
                   </p>
                   <button className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-                    📁 Importer un PDF (Wooflash)
+                    Importer un PDF
                   </button>
                 </div>
 

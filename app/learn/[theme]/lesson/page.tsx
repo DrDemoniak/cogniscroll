@@ -8,14 +8,14 @@
  * la leçon a déjà été sauvegardée → on skip la sauvegarde.
  */
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import AuthGuard from '@/components/layout/AuthGuard';
 import Navbar from '@/components/layout/Navbar';
 import LessonReader from '@/components/features/LessonReader';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/components/ui/Toast';
-import { saveLesson, completeLesson, addXP, unlockBadges, recordDailyStats, toggleFavorite, saveTodayChallenge } from '@/lib/firestore';
+import { saveLesson, completeLesson, updateLessonContent, addXP, unlockBadges, recordDailyStats, toggleFavorite, saveTodayChallenge } from '@/lib/firestore';
 import { checkNewBadges, getBadgeById, XP_REWARDS } from '@/lib/gamification';
 import type { LessonContent } from '@/lib/types';
 
@@ -58,6 +58,21 @@ export default function LessonPage() {
     }
   }, [router]);
 
+  // ── Enrichissement de la leçon (vidéo trouvée, axe exploré) ──────────────
+  const lessonRef = useRef<LessonContent | null>(null);
+  useEffect(() => { lessonRef.current = lessonData; }, [lessonData]);
+
+  const handlePatch = useCallback((patch: (l: LessonContent) => LessonContent) => {
+    if (!lessonRef.current) return;
+    const next = patch(lessonRef.current);
+    lessonRef.current = next;
+    setLessonData(next);
+    sessionStorage.setItem('currentLesson', JSON.stringify(next));
+    if (user && lessonId) {
+      updateLessonContent(user.uid, lessonId, next).catch(err => console.error('[LESSON] Erreur mise à jour:', err));
+    }
+  }, [user, lessonId]);
+
   // ── Toggle favori (sauvegarde en Firestore) ────────────────────────────
   const handleFavoriteToggle = useCallback(async () => {
     if (!user || !lessonId) {
@@ -70,7 +85,7 @@ export default function LessonPage() {
     sessionStorage.setItem('isFavorite', String(newValue));
     try {
       await toggleFavorite(user.uid, lessonId, newValue);
-      addToast(newValue ? '❤️ Ajouté aux favoris' : '💔 Retiré des favoris', 'success');
+      addToast(newValue ? 'Ajouté aux favoris' : 'Retiré des favoris', 'success');
       console.log('[LESSON] Favori mis à jour:', newValue);
     } catch (err) {
       console.error('[LESSON] Erreur toggle favori:', err);
@@ -132,15 +147,15 @@ export default function LessonPage() {
           await unlockBadges(user.uid, newBadgeIds);
           newBadgeIds.forEach(id => {
             const b = getBadgeById(id);
-            addToast(`🏅 Badge débloqué : ${b?.name || id} ${b?.emoji || ''}`, 'badge');
+            addToast(`Badge débloqué : ${b?.name || id}`, 'badge');
           });
         }
       }
 
       addToast(
         isChallenge
-          ? `⚡ +${xpAmount} XP — Défi du jour : leçon terminée !`
-          : `⚡ +${xpAmount} XP — Leçon terminée !`,
+          ? `+${xpAmount} XP — Défi du jour : leçon terminée !`
+          : `+${xpAmount} XP — Leçon terminée !`,
         'xp'
       );
     } catch (err) {
@@ -150,22 +165,21 @@ export default function LessonPage() {
     }
   }, [user, lessonData, isCompleted, isChallenge, params.theme, userProfile, refreshProfile, addToast]);
 
-  const [hasGoneDeeper, setHasGoneDeeper] = useState(false);
-
   // ── Passage au quiz ────────────────────────────────────────────────────
   const handleGoToQuiz = useCallback(() => {
     if (!lessonData) return;
-    console.log('[LESSON] Passage au quiz. count:', hasGoneDeeper ? 6 : 4);
+    // Les axes explorés entrent dans le quiz, qui passe alors de 4 à 6 questions
+    const explored = (lessonData.axes ?? []).flatMap(a => a.sections ?? []);
     sessionStorage.setItem('quizLesson', JSON.stringify({
       lessonId,
       lessonTitle: lessonData.title,
       lessonSummary: lessonData.summary,
-      lessonSections: lessonData.sections,
+      lessonSections: [...lessonData.sections, ...explored],
       theme: params.theme,
-      count: hasGoneDeeper ? 6 : 4,
+      count: explored.length > 0 ? 6 : 4,
     }));
     router.push('/quiz');
-  }, [lessonData, lessonId, params.theme, router, hasGoneDeeper]);
+  }, [lessonData, lessonId, params.theme, router]);
 
   // ── Rendu de chargement ────────────────────────────────────────────────
   if (!lessonData) {
@@ -181,24 +195,18 @@ export default function LessonPage() {
     <AuthGuard>
       <Navbar />
       <div className="page-wrapper">
-        <main className="page-content" style={{ maxWidth: 760, margin: '0 auto' }}>
+        <main className="page-content" style={{ maxWidth: 860, margin: '0 auto' }}>
           <LessonReader
             lesson={lessonData}
+            themeId={params.theme}
             lessonId={lessonId}
             isFavorite={isFavorite}
+            isCompleted={isCompleted}
             onFavoriteToggle={handleFavoriteToggle}
             onComplete={handleLessonComplete}
-            onGoFurtherUnlocked={() => setHasGoneDeeper(true)}
+            onQuiz={handleGoToQuiz}
+            onPatch={handlePatch}
           />
-
-          {/* Bouton quiz visible après complétion */}
-          {isCompleted && (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--space-8) 0' }}>
-              <button className="btn btn-primary btn-lg" onClick={handleGoToQuiz}>
-                🎯 Passer au Quiz
-              </button>
-            </div>
-          )}
         </main>
       </div>
     </AuthGuard>

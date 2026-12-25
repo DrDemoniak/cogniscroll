@@ -42,6 +42,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (!userProfile?.settings) return;
 
     const { colorTheme, dyslexicFont } = userProfile.settings;
+    localStorage.setItem('colorTheme', colorTheme);
 
     // Mode clair / sombre
     if (colorTheme === 'light') {

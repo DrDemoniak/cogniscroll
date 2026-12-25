@@ -26,7 +26,7 @@ export default function Navbar() {
           <Link href="/dashboard">CogniScroll</Link>
         </div>
         <div className="navbar-links">
-          <Link href="/dashboard" className={`navbar-link ${pathname === '/dashboard' ? 'active' : ''}`}>Dashboard</Link>
+          <Link href="/dashboard" className={`navbar-link ${pathname === '/dashboard' ? 'active' : ''}`}>Accueil</Link>
           <Link href="/learn"     className={`navbar-link ${pathname?.startsWith('/learn') ? 'active' : ''}`}>Apprendre</Link>
           <Link href="/history"   className={`navbar-link ${pathname === '/history' ? 'active' : ''}`}>Historique</Link>
           <Link href="/favorites" className={`navbar-link ${pathname === '/favorites' ? 'active' : ''}`}>Favoris</Link>

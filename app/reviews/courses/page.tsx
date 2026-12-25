@@ -12,6 +12,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthGuard from '@/components/layout/AuthGuard';
+import Icon from '@/components/ui/Icon';
 import Navbar from '@/components/layout/Navbar';
 import QuizEngine from '@/components/features/QuizEngine';
 import { useAuth } from '@/lib/auth-context';
@@ -142,7 +143,7 @@ export default function CustomCoursesPage() {
       // Reinitialise formulaire
       setFile(null);
       setCourseTitle('');
-      addToast(`🎉 Cours "${generatedData.title}" créé avec ${generatedData.questions.length} cartes !`, 'success');
+      addToast(`Cours "${generatedData.title}" créé avec ${generatedData.questions.length} cartes !`, 'success');
     } catch (err: any) {
       console.error('[COURSES] Erreur création cours:', err);
       addToast(err.message || 'Impossible de traiter le fichier PDF', 'error');
@@ -305,7 +306,7 @@ export default function CustomCoursesPage() {
         setCourses(list => list.map(c => (c.id === editingCourse.id ? updatedCourse : c)));
 
         setIsGenerateMoreModal(false);
-        addToast(`🤖 ${data.questions.length} nouvelles questions ajoutées avec succès !`, 'success');
+        addToast(`${data.questions.length} nouvelles questions ajoutées avec succès !`, 'success');
       }
     } catch (err: any) {
       console.error('[COURSES] Erreur génération questions supplémentaires:', err);
@@ -346,7 +347,7 @@ export default function CustomCoursesPage() {
       await recordDailyStats(user.uid, xp);
       await refreshProfile();
 
-      addToast(`🎉 Session terminée ! Score: ${score}/${count} (+${xp} XP)`, 'xp');
+      addToast(`Session terminée ! Score: ${score}/${count} (+${xp} XP)`, 'xp');
       setActiveSession(null);
     } catch (err) {
       console.error('[COURSES] Erreur fin quiz:', err);
@@ -366,7 +367,7 @@ export default function CustomCoursesPage() {
                 <button className="btn btn-ghost" onClick={() => setActiveSession(null)}>
                   ← Quitter la révision
                 </button>
-                <h2>{activeSession.course.title} — {activeSession.mode === 'quiz' ? '🎯 Quiz' : '🃏 Flash Cards'}</h2>
+                <h2>{activeSession.course.title} — {activeSession.mode === 'quiz' ? 'Quiz' : 'Flash Cards'}</h2>
               </div>
 
               {activeSession.mode === 'quiz' ? (
@@ -408,7 +409,7 @@ export default function CustomCoursesPage() {
                             <p style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                               {activeSession.course.questions[fcIndex].question}
                             </p>
-                            <span className="flashcard-hint">👆 Clique pour voir la réponse</span>
+                            <span className="flashcard-hint">Clique pour voir la réponse</span>
                           </div>
 
                           {/* Verso */}
@@ -461,7 +462,7 @@ export default function CustomCoursesPage() {
                             }
                           }}
                         >
-                          {fcIndex + 1 >= activeSession.course.questions.length ? 'Terminer 🎉' : 'Suivante →'}
+                          {fcIndex + 1 >= activeSession.course.questions.length ? 'Terminer ' : 'Suivante →'}
                         </button>
                       </div>
                     </>
@@ -474,7 +475,7 @@ export default function CustomCoursesPage() {
               {/* En-tête */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-8)' }}>
                 <div>
-                  <h1 style={{ fontSize: '2.2rem', marginBottom: 'var(--space-2)' }}>📚 Révise tes cours</h1>
+                  <h1 style={{ fontSize: '2.2rem', marginBottom: 'var(--space-2)' }}>Révise tes cours</h1>
                   <p className="text-muted">Importe tes cours en PDF et révise avec tes propres Quiz et Flashcards.</p>
                 </div>
                 <button className="btn btn-ghost" onClick={() => router.push('/reviews')}>
@@ -485,7 +486,7 @@ export default function CustomCoursesPage() {
               {/* Zone d'importation PDF */}
               <div className="card card-glass" style={{ padding: 'var(--space-6)', marginBottom: 'var(--space-8)', border: '1.5px dashed var(--primary)' }}>
                 <h3 style={{ fontSize: '1.2rem', marginBottom: 'var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                  📄 Générer un cours à partir d'un PDF
+                  Générer un cours à partir d'un PDF
                 </h3>
                 <form onSubmit={handleUploadPDF} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }}>
@@ -520,7 +521,7 @@ export default function CustomCoursesPage() {
                     {isUploading ? (
                       <><span className="spinner" style={{ width: 18, height: 18, borderWidth: 2 }} /> Analyse IA en cours...</>
                     ) : (
-                      '🚀 Extraire & Générer les cartes'
+                      'Extraire & Générer les cartes'
                     )}
                   </button>
                 </form>
@@ -529,7 +530,7 @@ export default function CustomCoursesPage() {
                 {lastDebugInfo && (
                   <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--surface-secondary)', borderRadius: 'var(--radius-md)', borderLeft: '4px solid var(--primary)', fontSize: '0.85rem' }}>
                     <strong style={{ color: 'var(--primary)', display: 'block', marginBottom: 'var(--space-2)' }}>
-                      📊 Rapport de diagnostic d'analyse du PDF :
+                      Rapport de diagnostic d'analyse du PDF :
                     </strong>
                     <ul style={{ margin: 0, paddingLeft: 'var(--space-4)', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
                       {lastDebugInfo.statusLog?.map((log: string, idx: number) => (
@@ -545,15 +546,15 @@ export default function CustomCoursesPage() {
                 <div className="card card-elevated" style={{ padding: 'var(--space-8)', marginBottom: 'var(--space-8)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-6)', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
                     <div>
-                      <h2 style={{ fontSize: '1.5rem', margin: 0 }}>⚙️ Gestion du cours : {editingCourse.title}</h2>
+                      <h2 style={{ fontSize: '1.5rem', margin: 0 }}>Gestion du cours : {editingCourse.title}</h2>
                       <p className="text-muted" style={{ margin: 0 }}>{editingCourse.questions.length} cartes créées</p>
                     </div>
                     <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                       <button className="btn btn-primary btn-sm" onClick={() => setIsGenerateMoreModal(true)}>
-                        🤖 Générer par l'IA
+                        Générer par l'IA
                       </button>
                       <button className="btn btn-secondary btn-sm" onClick={() => openQuestionModal()}>
-                        ➕ Manuellement
+                        Manuellement
                       </button>
                       <button className="btn btn-ghost btn-sm" onClick={() => setEditingCourse(null)}>
                         Fermer l'éditeur
@@ -578,7 +579,7 @@ export default function CustomCoursesPage() {
                       >
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <strong style={{ display: 'block', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                            {idx + 1}. {q.question} {q.imageUrl ? '🖼️ (avec schéma)' : ''}
+                            {idx + 1}. {q.question} {q.imageUrl ? '(avec schéma)' : ''}
                           </strong>
                           <span className="text-sm text-muted">
                             Réponse : <strong style={{ color: 'var(--primary)' }}>{q.answer}</strong>
@@ -586,10 +587,10 @@ export default function CustomCoursesPage() {
                         </div>
                         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
                           <button className="btn btn-ghost btn-sm" onClick={() => openQuestionModal(q)} title="Modifier">
-                            ✏️
+                            <Icon name="edit" size={16} />
                           </button>
                           <button className="btn btn-ghost btn-sm" onClick={() => handleDeleteQuestion(q.id)} title="Supprimer" style={{ color: 'var(--accent-red)' }}>
-                            🗑️
+                            <Icon name="trash" size={16} />
                           </button>
                         </div>
                       </div>
@@ -603,7 +604,7 @@ export default function CustomCoursesPage() {
                 <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 'var(--space-4)' }}>
                   <div className="card card-elevated" style={{ maxWidth: 540, width: '100%', padding: 'var(--space-6)', maxHeight: '90vh', overflowY: 'auto' }}>
                     <h3 style={{ marginBottom: 'var(--space-4)' }}>
-                      {editingQuestion ? '✏️ Modifier la question' : '➕ Ajouter une question'}
+                      {editingQuestion ? 'Modifier la question' : 'Ajouter une question'}
                     </h3>
                     <form onSubmit={handleSaveQuestion} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                       <div>
@@ -702,7 +703,7 @@ export default function CustomCoursesPage() {
                 <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 'var(--space-4)' }}>
                   <div className="card card-elevated" style={{ maxWidth: 440, width: '100%', padding: 'var(--space-6)' }}>
                     <h3 style={{ marginBottom: 'var(--space-3)' }}>
-                      🤖 Générer de nouvelles questions
+                      Générer de nouvelles questions
                     </h3>
                     <p className="text-sm text-muted" style={{ marginBottom: 'var(--space-4)', lineHeight: 1.5 }}>
                       L'IA va analyser le cours <strong>"{editingCourse.title}"</strong> et générer des cartes inédites sans répéter celles déjà existantes.
@@ -745,7 +746,7 @@ export default function CustomCoursesPage() {
                           {isGeneratingMore ? (
                             <><span className="spinner" style={{ width: 16, height: 16, borderWidth: 2 }} /> Génération...</>
                           ) : (
-                            `🚀 Générer ${requestedCount} questions`
+                            `Générer ${requestedCount} questions`
                           )}
                         </button>
                       </div>
@@ -755,7 +756,7 @@ export default function CustomCoursesPage() {
               )}
 
               {/* Mes cours créés */}
-              <h2 style={{ fontSize: '1.5rem', marginBottom: 'var(--space-6)' }}>📚 Mes cours sauvegardés ({courses.length})</h2>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: 'var(--space-6)' }}>Mes cours sauvegardés ({courses.length})</h2>
 
               {loading ? (
                 <div style={{ display: 'flex', justifyContent: 'center', padding: 'var(--space-12)' }}>
@@ -774,7 +775,7 @@ export default function CustomCoursesPage() {
                             style={{ color: 'var(--accent-red)' }}
                             title="Supprimer le cours"
                           >
-                            🗑️
+                            <Icon name="trash" size={16} />
                           </button>
                         </div>
                         <p className="text-sm text-muted" style={{ marginBottom: 'var(--space-4)' }}>
@@ -789,14 +790,14 @@ export default function CustomCoursesPage() {
                             style={{ flex: 1 }}
                             onClick={() => handleStartSession(course, 'quiz')}
                           >
-                            🎯 Quiz
+                            Quiz
                           </button>
                           <button
                             className="btn btn-secondary btn-sm"
                             style={{ flex: 1 }}
                             onClick={() => handleStartSession(course, 'flashcards')}
                           >
-                            🃏 Flash Cards
+                            Flash Cards
                           </button>
                         </div>
                         <button
@@ -804,7 +805,7 @@ export default function CustomCoursesPage() {
                           style={{ width: '100%' }}
                           onClick={() => setEditingCourse(course)}
                         >
-                          ⚙️ Gérer & Éditer les cartes
+                          Gérer & Éditer les cartes
                         </button>
                       </div>
                     </div>
@@ -812,7 +813,7 @@ export default function CustomCoursesPage() {
                 </div>
               ) : (
                 <div className="card card-glass" style={{ padding: 'var(--space-12)', textAlign: 'center' }}>
-                  <div style={{ fontSize: '3rem', marginBottom: 'var(--space-3)' }}>📭</div>
+                  <div style={{ fontSize: '3rem', marginBottom: 'var(--space-3)' }}></div>
                   <h3 style={{ marginBottom: 'var(--space-2)' }}>Aucun cours importé</h3>
                   <p className="text-muted">Dépose ton premier fichier PDF ci-dessus pour générer tes révisions !</p>
                 </div>

@@ -154,13 +154,13 @@ export default function QuizPage() {
           await unlockBadges(user.uid, newBadgeIds);
           newBadgeIds.forEach(id => {
             const b = getBadgeById(id);
-            addToast(`🏅 ${b?.name || id} ${b?.emoji || ''}`, 'badge');
+            addToast(`${b?.name || id}`, 'badge');
           });
         }
       }
 
       // 5. Toast XP
-      addToast(`⚡ +${xpEarned} XP — ${score}/${total} bonnes réponses`, 'xp');
+      addToast(`+${xpEarned} XP — ${score}/${total} bonnes réponses`, 'xp');
 
       setSummary({ score, total, xpEarned, stars });
     } catch (err) {
@@ -178,7 +178,7 @@ export default function QuizPage() {
       await toggleFavorite(user.uid, quizMeta.lessonId, newValue);
       setIsFavorite(newValue);
       sessionStorage.setItem('isFavorite', String(newValue));
-      addToast(newValue ? '❤️ Ajouté aux favoris' : '💔 Retiré des favoris', 'success');
+      addToast(newValue ? 'Ajouté aux favoris' : 'Retiré des favoris', 'success');
       console.log('[QUIZ] Favori mis à jour:', newValue);
     } catch (err) {
       console.error('[QUIZ] Erreur toggle favori:', err);
@@ -195,7 +195,7 @@ export default function QuizPage() {
         <Navbar />
         <div className="loading-overlay min-h-screen">
           <div className="spinner spinner-lg" />
-          <p style={{ color: 'var(--text-muted)' }}>Gemini prépare ton quiz...</p>
+          <p style={{ color: 'var(--text-muted)' }}>Ton quiz se prépare...</p>
         </div>
       </AuthGuard>
     );
@@ -206,7 +206,6 @@ export default function QuizPage() {
       <AuthGuard>
         <Navbar />
         <div className="loading-overlay min-h-screen">
-          <span style={{ fontSize: '3rem' }}>😕</span>
           <p style={{ color: 'var(--accent-red)' }}>{error}</p>
           <button className="btn btn-primary" onClick={() => router.push('/learn')}>
             Retour au catalogue
@@ -233,15 +232,15 @@ export default function QuizPage() {
             <div className="quiz-result-card card card-elevated" style={{ padding: 'var(--space-12)', textAlign: 'center' }}>
               <div className="quiz-stars">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <span key={i} style={{ opacity: i < summary.stars ? 1 : 0.25 }}>⭐</span>
+                  <span key={i} style={{ width: 40, height: 10, background: i < summary.stars ? 'var(--marker)' : 'var(--border)' }} />
                 ))}
               </div>
-              <h1 style={{ marginBottom: 'var(--space-4)' }}>Quiz terminé ! 🎉</h1>
+              <h1 style={{ marginBottom: 'var(--space-4)' }}>Quiz terminé ! </h1>
               <div style={{ fontSize: '3rem', fontWeight: 900, marginBottom: 'var(--space-4)', fontFamily: 'var(--font-heading)' }}>
                 {summary.score} <span style={{ color: 'var(--text-muted)', fontSize: '2rem' }}>/ {summary.total}</span>
               </div>
               <div className="badge badge-gold" style={{ fontSize: '1rem', padding: '0.5rem 1.2rem', margin: '0 auto var(--space-6)' }}>
-                ⚡ +{summary.xpEarned} XP gagnés
+                +{summary.xpEarned} XP gagnés
               </div>
               <p style={{ color: 'var(--text-muted)', marginBottom: 'var(--space-8)' }}>
                 {summary.score === summary.total
@@ -252,10 +251,10 @@ export default function QuizPage() {
               </p>
               <div style={{ display: 'flex', gap: 'var(--space-4)', justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button className="btn btn-primary btn-lg" onClick={() => router.push('/dashboard')}>
-                  🏠 Tableau de bord
+                  Tableau de bord
                 </button>
                 <button className="btn btn-secondary" onClick={() => router.push('/learn')}>
-                  📚 Nouvelle leçon
+                  Nouvelle leçon
                 </button>
                 {/* Bouton favori depuis l'écran de résultat */}
                 <button
@@ -263,11 +262,11 @@ export default function QuizPage() {
                   onClick={handleFavoriteToggle}
                   disabled={favLoading || !quizMeta?.lessonId}
                 >
-                  {favLoading ? '⏳' : isFavorite ? '❤️ Retirer des favoris' : '🤍 Ajouter aux favoris'}
+                  {isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
                 </button>
                 {summary.score < summary.total && (
                   <button className="btn btn-ghost" onClick={() => router.push('/reviews')}>
-                    🧠 Réviser maintenant
+                    Réviser maintenant
                   </button>
                 )}
               </div>

@@ -35,10 +35,36 @@ export interface UserProfile {
 // Leçons (générées par Gemini)
 // ─────────────────────────────────────────────
 
+/** Bloc de contenu : c'est leur combinaison, choisie selon le sujet, qui structure une leçon. */
+export type LessonBlock =
+  | { type: 'texte'; text: string }
+  | { type: 'definition'; term: string; text: string }
+  | { type: 'exemple'; title: string; text: string }
+  | { type: 'citation'; text: string; author: string }
+  | { type: 'chronologie' | 'etapes' | 'chiffres' | 'debat'; items: Array<{ label: string; text: string }> }
+  | { type: 'comparaison'; columns: string[]; rows: Array<{ label: string; cells: string[] }> };
+
 export interface LessonSection {
   title: string;
-  content: string;
+  content: string;          // version texte (quiz, chat, audio, anciennes leçons)
   keyPoints: string[];
+  blocks?: LessonBlock[];   // absent sur les leçons créées avant les blocs
+}
+
+/** Piste « aller plus loin » : sections est rempli une fois l'axe exploré. */
+export interface LessonAxis {
+  title: string;
+  question: string;
+  discipline: string;
+  sections?: LessonSection[];
+}
+
+export interface LessonVideo {
+  id: string;
+  title: string;
+  channel: string;
+  seconds: number;
+  vertical: boolean;
 }
 
 export interface LessonContent {
@@ -54,6 +80,9 @@ export interface LessonContent {
   images?: Array<{ url: string; thumb: string; alt: string; credit: string; creditUrl: string }>;
   sources?: Array<{ title: string; url: string }>;
   youtubeQuery?: string;
+  approach?: string;        // façon d'aborder le sujet, choisie par l'IA
+  axes?: LessonAxis[];
+  videos?: LessonVideo[];   // undefined = pas encore cherché, [] = rien de pertinent
 }
 
 /** Leçon sauvegardée dans Firestore sous users/{uid}/lessons/{id} */
@@ -150,9 +179,8 @@ export interface ReviewCard {
 export interface Theme {
   id: string;
   name: string;
-  emoji: string;
   colorVar: string;     // variable CSS ex: '--theme-films'
-  gradient: string;     // gradient CSS
+  gradient: string;     // couleur de couverture (valeur CSS de background)
   description: string;
   suggestedTopics: string[];
 }
@@ -165,7 +193,6 @@ export interface BadgeDefinition {
   id: string;
   name: string;
   description: string;
-  emoji: string;
   rarity: 'commun' | 'rare' | 'épique' | 'légendaire';
 }
 

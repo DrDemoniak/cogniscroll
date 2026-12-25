@@ -37,11 +37,9 @@ export default function QuizEngine({ questions, onComplete, theme }: { questions
   };
 
   if (finished) {
-    const stars = Math.round((score / questions.length) * 3);
     return (
       <div className="quiz-result-card">
-        <h2>Quiz Terminé !</h2>
-        <div className="quiz-stars">{'⭐'.repeat(stars)}</div>
+        <h2>Quiz terminé</h2>
         <p>Score: {score} / {questions.length}</p>
       </div>
     );
@@ -72,7 +70,7 @@ export default function QuizEngine({ questions, onComplete, theme }: { questions
         </div>
       )}
 
-      <div className="quiz-question">Question {currentIdx + 1}/{questions.length} : {q.question}</div>
+      <div className="quiz-question"><small className="text-muted" style={{ display: 'block', fontWeight: 400, fontSize: '0.9rem' }}>Question {currentIdx + 1} sur {questions.length}</small>{q.question}</div>
       <div className="quiz-options">
         {q.options.map((opt, i) => {
           let className = 'quiz-option';
@@ -82,7 +80,7 @@ export default function QuizEngine({ questions, onComplete, theme }: { questions
           }
           return (
             <button key={i} className={className} onClick={() => handleSelect(i)}>
-              {['A','B','C','D'][i]}. {opt}
+              {opt}
             </button>
           );
         })}
@@ -91,7 +89,7 @@ export default function QuizEngine({ questions, onComplete, theme }: { questions
         <div className="quiz-explanation">
           <strong>Explication : </strong>{q.explanation}
           <div style={{marginTop: '1rem'}}>
-            <button className="btn btn-primary" onClick={handleNext}>Question suivante</button>
+            <button className="btn btn-primary" onClick={handleNext}>{currentIdx + 1 < questions.length ? 'Question suivante' : 'Voir mon résultat'}</button>
           </div>
         </div>
       )}

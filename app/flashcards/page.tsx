@@ -188,7 +188,6 @@ export default function FlashCardsPage() {
           <main className="page-content" style={{ maxWidth: 560, margin: '0 auto', textAlign: 'center' }}>
             {cards.length === 0 ? (
               <>
-                <div style={{ fontSize: '4rem', marginBottom: 'var(--space-4)' }}>✨</div>
                 <h1>Rien à réviser !</h1>
                 <p className="text-muted" style={{ marginBottom: 'var(--space-8)' }}>
                   Toutes tes flash cards sont à jour. Reviens après avoir fait des quiz pour en générer de nouvelles.
@@ -196,16 +195,15 @@ export default function FlashCardsPage() {
               </>
             ) : (
               <>
-                <div style={{ fontSize: '4rem', marginBottom: 'var(--space-4)' }}>🎉</div>
                 <h1>Session terminée !</h1>
                 <div style={{ display: 'flex', gap: 'var(--space-4)', justifyContent: 'center', margin: 'var(--space-6) 0' }}>
                   <div className="card" style={{ padding: 'var(--space-6)', minWidth: 120 }}>
                     <div style={{ fontSize: '2.5rem', fontWeight: 900, color: 'var(--accent-green)' }}>{session.correct}</div>
-                    <div className="text-muted text-sm" style={{ marginTop: 4 }}>✅ Correct</div>
+                    <div className="text-muted text-sm" style={{ marginTop: 4 }}>Correct</div>
                   </div>
                   <div className="card" style={{ padding: 'var(--space-6)', minWidth: 120 }}>
                     <div style={{ fontSize: '2.5rem', fontWeight: 900, color: 'var(--accent-red)' }}>{session.wrong}</div>
-                    <div className="text-muted text-sm" style={{ marginTop: 4 }}>❌ À revoir</div>
+                    <div className="text-muted text-sm" style={{ marginTop: 4 }}>À revoir</div>
                   </div>
                 </div>
                 <p className="text-muted" style={{ marginBottom: 'var(--space-8)' }}>
@@ -215,10 +213,10 @@ export default function FlashCardsPage() {
             )}
             <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button className="btn btn-primary" onClick={() => router.push('/dashboard')}>
-                🏠 Tableau de bord
+                Tableau de bord
               </button>
               <button className="btn btn-secondary" onClick={() => router.push('/learn')}>
-                📚 Nouvelle leçon
+                Nouvelle leçon
               </button>
             </div>
           </main>
@@ -235,7 +233,7 @@ export default function FlashCardsPage() {
 
           {/* ── Header ── */}
           <div style={{ marginBottom: 'var(--space-8)', textAlign: 'center' }}>
-            <h1 style={{ fontSize: '1.8rem', marginBottom: 'var(--space-2)' }}>🃏 Flash Cards</h1>
+            <h1 style={{ fontSize: '1.8rem', marginBottom: 'var(--space-2)' }}>Flash Cards</h1>
             <p className="text-muted">Révision espacée — mémorise mieux, pour plus longtemps</p>
           </div>
 
@@ -265,7 +263,7 @@ export default function FlashCardsPage() {
                     <p style={{ fontSize: '1.15rem', fontWeight: 600, lineHeight: 1.5, color: 'var(--text-primary)' }}>
                       {currentCard.question}
                     </p>
-                    <span className="flashcard-hint">👆 Clique pour révéler la réponse</span>
+                    <span className="flashcard-hint">Touche pour révéler la réponse</span>
                   </div>
 
                   {/* Verso — Réponse */}
@@ -291,21 +289,21 @@ export default function FlashCardsPage() {
                     style={{ background: 'oklch(0.60 0.22 25 / 0.15)', border: '2px solid var(--accent-red)', color: 'var(--accent-red)', minWidth: 140 }}
                     onClick={() => handleAnswer(1)}
                   >
-                    😕 Je ne savais pas
+                    Je ne savais pas
                   </button>
                   <button
                     className="btn btn-lg"
                     style={{ background: 'oklch(0.82 0.17 70 / 0.15)', border: '2px solid var(--accent-gold)', color: 'var(--accent-gold)', minWidth: 140 }}
                     onClick={() => handleAnswer(3)}
                   >
-                    🤔 Presque
+                    Presque
                   </button>
                   <button
                     className="btn btn-lg"
                     style={{ background: 'oklch(0.72 0.18 145 / 0.15)', border: '2px solid var(--accent-green)', color: 'var(--accent-green)', minWidth: 140 }}
                     onClick={() => handleAnswer(5)}
                   >
-                    ✅ Je savais !
+                    Je savais !
                   </button>
                 </div>
               )}

@@ -79,42 +79,42 @@ export function getLevelProgress(xp: number): { progressPercent: number; xpInLev
 
 export const BADGES: BadgeDefinition[] = [
   // Premiers pas
-  { id: 'first_lesson',     name: 'Première Graine',   emoji: '🌱', rarity: 'commun',    description: 'Terminer ta 1ère leçon' },
-  { id: 'first_quiz',       name: 'Premier Test',      emoji: '✏️',  rarity: 'commun',    description: 'Compléter ton 1er quiz' },
-  { id: 'first_favorite',   name: 'Coup de Cœur',      emoji: '❤️',  rarity: 'commun',    description: 'Ajouter une leçon aux favoris' },
+  { id: 'first_lesson',     name: 'Première Graine',   rarity: 'commun',    description: 'Terminer ta 1ère leçon' },
+  { id: 'first_quiz',       name: 'Premier Test',      rarity: 'commun',    description: 'Compléter ton 1er quiz' },
+  { id: 'first_favorite',   name: 'Coup de Cœur',      rarity: 'commun',    description: 'Ajouter une leçon aux favoris' },
 
   // Streaks
-  { id: 'streak_3',         name: 'En Feu',            emoji: '🔥', rarity: 'commun',    description: '3 jours de streak' },
-  { id: 'streak_7',         name: 'Semaine Parfaite',  emoji: '⚡', rarity: 'rare',      description: '7 jours de streak' },
-  { id: 'streak_30',        name: 'Diamant',           emoji: '💎', rarity: 'épique',    description: '30 jours de streak' },
-  { id: 'streak_100',       name: 'Centurion',         emoji: '🏆', rarity: 'légendaire',description: '100 jours de streak' },
+  { id: 'streak_3',         name: 'En Feu',            rarity: 'commun',    description: '3 jours de streak' },
+  { id: 'streak_7',         name: 'Semaine Parfaite',  rarity: 'rare',      description: '7 jours de streak' },
+  { id: 'streak_30',        name: 'Diamant',           rarity: 'épique',    description: '30 jours de streak' },
+  { id: 'streak_100',       name: 'Centurion',         rarity: 'légendaire',description: '100 jours de streak' },
 
   // Quantité de leçons
-  { id: 'lessons_10',       name: 'Lecteur Assidu',    emoji: '📚', rarity: 'commun',    description: '10 leçons terminées' },
-  { id: 'lessons_50',       name: 'Rat de Bibliothèque',emoji: '🐀',rarity: 'rare',      description: '50 leçons terminées' },
-  { id: 'lessons_100',      name: 'Encyclopédiste',    emoji: '📰', rarity: 'épique',    description: '100 leçons terminées' },
+  { id: 'lessons_10',       name: 'Lecteur Assidu',    rarity: 'commun',    description: '10 leçons terminées' },
+  { id: 'lessons_50',       name: 'Rat de Bibliothèque',rarity: 'rare',      description: '50 leçons terminées' },
+  { id: 'lessons_100',      name: 'Encyclopédiste',    rarity: 'épique',    description: '100 leçons terminées' },
 
   // Quiz
-  { id: 'quiz_perfect_5',   name: 'Perfectionniste',   emoji: '🎯', rarity: 'rare',      description: '5 quiz avec 100%' },
-  { id: 'quiz_master',      name: 'Maître du Quiz',    emoji: '🏅', rarity: 'épique',    description: '20 quiz avec score parfait' },
+  { id: 'quiz_perfect_5',   name: 'Perfectionniste',   rarity: 'rare',      description: '5 quiz avec 100%' },
+  { id: 'quiz_master',      name: 'Maître du Quiz',    rarity: 'épique',    description: '20 quiz avec score parfait' },
 
   // Exploration des thèmes
-  { id: 'explore_all',      name: 'Globe-Trotter',     emoji: '🌍', rarity: 'rare',      description: 'Explorer les 8 thématiques' },
-  { id: 'theme_master',     name: 'Spécialiste',       emoji: '🎓', rarity: 'épique',    description: '10 leçons dans un même thème' },
+  { id: 'explore_all',      name: 'Globe-Trotter',     rarity: 'rare',      description: 'Explorer les 8 thématiques' },
+  { id: 'theme_master',     name: 'Spécialiste',       rarity: 'épique',    description: '10 leçons dans un même thème' },
 
   // XP
-  { id: 'xp_1000',          name: 'Millionnaire',      emoji: '💰', rarity: 'commun',    description: 'Atteindre 1000 XP' },
-  { id: 'xp_10000',         name: 'Grand Investisseur',emoji: '🤑', rarity: 'rare',      description: 'Atteindre 10000 XP' },
+  { id: 'xp_1000',          name: 'Millionnaire',      rarity: 'commun',    description: 'Atteindre 1000 XP' },
+  { id: 'xp_10000',         name: 'Grand Investisseur',rarity: 'rare',      description: 'Atteindre 10000 XP' },
 
   // Speed
-  { id: 'speed_3_day',      name: 'Éclair',            emoji: '⚡', rarity: 'commun',    description: '3 leçons en une journée' },
+  { id: 'speed_3_day',      name: 'Éclair',            rarity: 'commun',    description: '3 leçons en une journée' },
 
   // Révision
-  { id: 'first_review',     name: 'Mémoire d\'Éléphant',emoji: '🐘',rarity: 'commun',    description: 'Compléter ta 1ère révision' },
+  { id: 'first_review',     name: 'Mémoire d\'Éléphant',rarity: 'commun',    description: 'Compléter ta 1ère révision' },
 
   // Niveaux
-  { id: 'level_10',         name: 'Érudit',            emoji: '🔮', rarity: 'rare',      description: 'Atteindre le niveau 10' },
-  { id: 'level_20',         name: 'Omniscient',        emoji: '👁️', rarity: 'légendaire',description: 'Atteindre le niveau maximum (20)' },
+  { id: 'level_10',         name: 'Érudit',            rarity: 'rare',      description: 'Atteindre le niveau 10' },
+  { id: 'level_20',         name: 'Omniscient',        rarity: 'légendaire',description: 'Atteindre le niveau maximum (20)' },
 ];
 
 /** Retourne la définition d'un badge par son ID */

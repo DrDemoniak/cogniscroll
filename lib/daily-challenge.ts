@@ -11,7 +11,6 @@ import { THEMES } from './themes';
 export interface DailyTopicResult {
   themeId: string;
   themeName: string;
-  emoji: string;
   topic: string;
   gradient: string;
 }
@@ -43,7 +42,6 @@ export function getDailyTopic(dateStr: string): DailyTopicResult {
   return {
     themeId: theme.id,
     themeName: theme.name,
-    emoji: theme.emoji,
     topic,
     gradient: theme.gradient,
   };
