@@ -11,7 +11,11 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/ge
 import { describeAiError } from '@/lib/ai-errors';
 import { normalizeAxes, normalizeSections, readingMinutes } from '@/lib/lesson-format';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
+
+// Un appel normal dure 3 à 8 s. Gemini reste parfois bloqué : on coupe et on relance.
+const CALL_TIMEOUT_MS = 18_000;
+const MAX_ATTEMPTS = 3;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -26,7 +30,7 @@ const model = genAI.getGenerativeModel({
   generationConfig: {
     responseMimeType: 'application/json',
     temperature: 0.85,
-    maxOutputTokens: 12000,
+    maxOutputTokens: 7000,
   },
 });
 
@@ -132,11 +136,11 @@ Réponds uniquement par ce JSON : {"sections":[{"title":"...","blocks":[...],"ke
 
 class BlockedError extends Error {}
 
-/** Appelle Gemini et vérifie le JSON. Réponse inexploitable ou service saturé : un second essai. */
+/** Appelle Gemini et vérifie le JSON. Réponse inexploitable, blocage ou service saturé : on réessaie. */
 async function generateJson<T>(prompt: string, parse: (data: any) => T | null): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
-      const { response } = await model.generateContent(prompt);
+      const { response } = await model.generateContent(prompt, { timeout: CALL_TIMEOUT_MS });
       if (response.promptFeedback?.blockReason || response.candidates?.[0]?.finishReason === 'SAFETY') {
         throw new BlockedError();
       }
@@ -146,9 +150,9 @@ async function generateJson<T>(prompt: string, parse: (data: any) => T | null): 
       return parsed;
     } catch (err: any) {
       // Clé refusée ou crédits épuisés : inutile d'insister
-      if (attempt === 2 || err instanceof BlockedError || [400, 401, 402, 403, 404].includes(err?.status)) throw err;
+      if (attempt === MAX_ATTEMPTS || err instanceof BlockedError || [400, 401, 402, 403, 404].includes(err?.status)) throw err;
       console.warn('[API] Nouvel essai après :', err?.message);
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
     }
   }
 }
