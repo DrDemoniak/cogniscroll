@@ -10,11 +10,11 @@ import type { LessonVideo } from '@/lib/types';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 const WEEK = 7 * 24 * 3600;
-const STOP_WORDS = new Set(['dans', 'pour', 'avec', 'sans', 'entre', 'histoire', 'comment', 'pourquoi', 'explication', 'explique', 'video', 'cette', 'leur', 'leurs', 'sont']);
+const STOP_WORDS = new Set(['les', 'des', 'une', 'est', 'sur', 'par', 'aux', 'qui', 'que', 'son', 'ses', 'dans', 'naissance', 'origine', 'pour', 'avec', 'sans', 'entre', 'histoire', 'comment', 'pourquoi', 'explication', 'explique', 'video', 'cette', 'leur', 'leurs', 'sont']);
 
 const words = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP_WORDS.has(w));
+    .split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP_WORDS.has(w));
 
 function toSeconds(iso: string): number {
   const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);

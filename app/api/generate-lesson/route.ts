@@ -14,8 +14,8 @@ import { normalizeAxes, normalizeSections, readingMinutes } from '@/lib/lesson-f
 export const maxDuration = 120;
 
 // Un appel normal dure 3 à 8 s. Gemini reste parfois bloqué : on coupe et on relance.
-const CALL_TIMEOUT_MS = 18_000;
-const MAX_ATTEMPTS = 3;
+const CALL_TIMEOUT_MS = 13_000;
+const MAX_ATTEMPTS = 4;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -80,7 +80,8 @@ Le plan découle de cette approche. Évite le plan scolaire automatique (context
 Entre 5 et 7 sections. Chaque section fait avancer la compréhension : si on en retire une, la suivante devient moins claire.
 Titres concrets et propres au sujet, comme un titre de chapitre. Jamais "Introduction", "Contexte", "Limites", "Analyse de...", "La genèse de...".
 Pour chaque section, "brief" liste 4 à 6 éléments précis à traiter : faits, noms, dates, mécanismes, exemples, objections. Aucun élément n'apparaît dans deux sections.
-"paragraphs" vaut 3 pour une section rapide, 4 ou 5 pour une section difficile ou décisive.
+"paragraphs" : 2 pour une section rapide, 3 pour une section normale, 5 pour la plus difficile ou décisive. Les longueurs doivent varier.
+"special" : le type de bloc qui montre le mieux le contenu de cette section, parmi exemple, chronologie, etapes, chiffres, debat, comparaison, citation, definition, ou "" si le texte suffit. N'emploie jamais deux fois le même type dans le plan.
 
 [AXES POUR ALLER PLUS LOIN]
 Propose exactement 3 axes qui ouvrent un terrain que ce plan n'aborde PAS. Ni résumés, ni approfondissements d'une section. Chacun change de regard : autre discipline, autre lieu ou époque, conséquence inattendue, question ouverte, point de vue ignoré. Les 3 relèvent de 3 disciplines différentes.
@@ -92,7 +93,7 @@ Réponds uniquement par ce JSON :
   "approach": "l'approche choisie, en 2 à 6 mots",
   "difficulty": "débutant" ou "intermédiaire" ou "avancé",
   "imageKeywords": ["mot-clé en anglais", "autre mot-clé en anglais"],
-  "sections": [{"title":"...","brief":["..."],"paragraphs":4}],
+  "sections": [{"title":"...","brief":["..."],"paragraphs":3,"special":"exemple"}],
   "didYouKnow": "un fait surprenant et vérifiable absent du plan, ou une chaîne vide",
   "summary": "3 à 4 phrases qui relient les idées de la leçon",
   "axes": [{"title":"...","question":"la question précise à laquelle cet axe répond","discipline":"..."}],
@@ -100,7 +101,7 @@ Réponds uniquement par ce JSON :
   "youtubeQuery": "3 à 6 mots en français pour trouver une vidéo courte qui explique le sujet"
 }`;
 
-interface PlannedSection { title: string; brief: string[]; paragraphs: number }
+interface PlannedSection { title: string; brief: string[]; paragraphs: number; special: string }
 
 const describe = (s: PlannedSection, i: number) => `${i + 1}. ${s.title} : ${s.brief.join(' ; ')}`;
 
@@ -112,7 +113,7 @@ ${STYLE}
 ${plan.map(describe).join('\n')}
 
 [TA PARTIE] Rédige uniquement les sections suivantes, avec exactement ces titres :
-${plan.slice(from, to).map((s, i) => `${from + i + 1}. « ${s.title} » : au moins ${s.paragraphs} blocs "texte" de 90 à 130 mots chacun, plus 0 à 2 blocs spéciaux.`).join('\n')}
+${plan.slice(from, to).map((s, i) => `${from + i + 1}. « ${s.title} » : au moins ${s.paragraphs} blocs "texte" de 90 à 130 mots chacun, ${s.special ? `plus un bloc "${s.special}" bien rempli, placé là où il aide à comprendre` : 'sans autre type de bloc'}.`).join('\n')}
 Traite chaque élément prévu en l'expliquant vraiment : d'où ça vient, comment ça marche, pourquoi ça compte, un exemple précis. N'empiète pas sur les autres sections du plan.
 ${BLOCKS}
 
@@ -162,12 +163,15 @@ const parseSections = (min: number, max = min) => (data: any) => {
   return sections.length >= min ? sections.slice(0, max) : null;
 };
 
+const SPECIAL_BLOCKS = new Set(['exemple', 'chronologie', 'etapes', 'chiffres', 'debat', 'comparaison', 'citation', 'definition']);
+
 function parsePlan(data: any) {
   const sections: PlannedSection[] = (Array.isArray(data.sections) ? data.sections : [])
     .map((s: any) => ({
-      title: String(s?.title || '').trim(),
+      title: String(s?.title || '').replace(/^\s*\d+\s*[.)]\s*/, '').trim(),
       brief: (Array.isArray(s?.brief) ? s.brief : []).map(String),
-      paragraphs: Math.min(5, Math.max(3, Number(s?.paragraphs) || 3)),
+      paragraphs: Math.min(5, Math.max(2, Number(s?.paragraphs) || 3)),
+      special: SPECIAL_BLOCKS.has(s?.special) ? s.special : '',
     }))
     .filter((s: PlannedSection) => s.title && s.brief.length > 0)
     .slice(0, 7);
@@ -227,7 +231,8 @@ export async function POST(request: NextRequest) {
         return generateJson(sectionsPrompt(topic, String(data.approach || ''), plan, from, to), parseSections(to - from));
       }),
     ]);
-    const sections = written.flat();
+    // Le titre du plan fait foi : le modèle le recopie parfois avec un numéro ou des guillemets
+    const sections = written.flat().map((s, i) => ({ ...s, title: plan[i].title }));
     const lesson = {
       title: String(data.title || topic),
       theme: themeId || String(theme).toLowerCase(),
