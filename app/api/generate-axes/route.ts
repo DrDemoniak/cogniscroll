@@ -25,6 +25,7 @@ Un élève a lu cette leçon sur « ${topic} » :
 ${String(covered).slice(0, 10000)}
 
 Propose exactement 3 axes de recherche qui ouvrent un terrain que ce texte n'aborde PAS. Ni résumé, ni approfondissement d'une partie déjà traitée. Chacun change de regard (autre discipline, autre lieu ou époque, conséquence inattendue, question ouverte) et les 3 relèvent de disciplines différentes. Français simple et précis.
+"title" nomme la chose concrète qu'on va découvrir, jamais une discipline.
 Réponds uniquement par ce JSON : {"axes":[{"title":"...","question":"la question précise à laquelle cet axe répond","discipline":"..."}]}`);
 
     const axes = normalizeAxes(JSON.parse(result.response.text()).axes);

@@ -40,6 +40,7 @@ Propose 12 sujets de leçon en français sur le thème « ${theme.name} » (${th
 - 4 sujets incontournables, mais pris sous un angle précis plutôt que général.
 - 8 sujets moins connus. Au moins 6 d'entre eux s'inspirent chacun d'un de ces angles : ${angles.join(' ; ')}.
 - Chaque sujet est réel, documenté, assez riche pour une leçon entière, et tient en 3 à 10 mots.
+- Aucune pseudo-science ni légende présentée comme un fait établi.
 - Formulation simple et concrète. Pas de point d'exclamation ni de titre accrocheur du type « Le secret de... ».
 - Évite ces sujets déjà proposés : ${theme.suggestedTopics.join(' ; ')}.
 Mélange l'ordre. Réponds uniquement par ce JSON : {"topics":["..."]}`);
