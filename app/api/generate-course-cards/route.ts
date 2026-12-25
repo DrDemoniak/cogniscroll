@@ -1,3 +1,4 @@
+import { describeAiError } from '@/lib/ai-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { Jimp } from 'jimp';
@@ -478,13 +479,14 @@ ${jsonStructure}
 
   } catch (err: any) {
     console.error('[COURSE_CARDS_API] Erreur serveur:', err?.message);
+    const { status, error } = describeAiError(err, 'Erreur lors du traitement du document PDF');
     return NextResponse.json(
       {
-        error: 'Erreur lors du traitement du document PDF',
+        error,
         details: err?.message || 'Erreur inconnue',
         debugInfo: { statusLog: statusLogs },
       },
-      { status: 500 }
+      { status }
     );
   }
 }

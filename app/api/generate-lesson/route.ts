@@ -5,6 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { describeAiError } from '@/lib/ai-errors';
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/generative-ai';
 
 // Initialisation du client Gemini avec la clé serveur
@@ -197,9 +198,7 @@ imageKeywords : 2 mots-clés en ANGLAIS pour chercher des images pertinentes sur
     return NextResponse.json({ lesson: lessonData });
   } catch (err: any) {
     console.error('[API] Erreur generate-lesson:', err?.message);
-    return NextResponse.json(
-      { error: 'Erreur lors de la génération de la leçon' },
-      { status: 500 }
-    );
+    const { status, error } = describeAiError(err, 'Erreur lors de la génération de la leçon');
+    return NextResponse.json({ error }, { status });
   }
 }

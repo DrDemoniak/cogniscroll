@@ -15,6 +15,7 @@ import {
   onAuthStateChanged,
   GoogleAuthProvider,
   signInWithPopup,
+  sendPasswordResetEmail,
   updateProfile,
 } from 'firebase/auth';
 import { auth } from './firebase';
@@ -32,6 +33,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, displayName: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -117,15 +119,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = async () => {
     console.log('[AUTH] Connexion Google');
     const provider = new GoogleAuthProvider();
-    const cred = await signInWithPopup(auth, provider);
-    // Créer le profil Firestore si c'est la première connexion
-    const existing = await getUserProfile(cred.user.uid);
-    if (!existing) {
-      await createUserProfile(
-        cred.user.uid,
-        cred.user.email!,
-        cred.user.displayName || 'Utilisateur'
-      );
+    // Même verrou que register : le listener ne doit pas lire un profil pas encore créé
+    isCreatingProfileRef.current = true;
+    try {
+      const cred = await signInWithPopup(auth, provider);
+      // Créer le profil Firestore si c'est la première connexion
+      const existing = await getUserProfile(cred.user.uid);
+      if (!existing) {
+        await createUserProfile(
+          cred.user.uid,
+          cred.user.email ?? '',
+          cred.user.displayName || 'Utilisateur'
+        );
+      }
+      await loadProfile(cred.user);
+    } finally {
+      isCreatingProfileRef.current = false;
+    }
+  };
+
+  // ── Mot de passe oublié ───────────────────────
+  const resetPassword = async (email: string) => {
+    auth.languageCode = 'fr';
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (err) {
+      // Ne pas révéler si un compte existe ou non pour cet email
+      if ((err as { code?: string }).code !== 'auth/user-not-found') throw err;
     }
   };
 
@@ -138,7 +158,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, userProfile, loading, login, register, loginWithGoogle, logout, refreshProfile }}
+      value={{ user, userProfile, loading, login, register, loginWithGoogle, resetPassword, logout, refreshProfile }}
     >
       {children}
     </AuthContext.Provider>

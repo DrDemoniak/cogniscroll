@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
+import { getAuthErrorMessage } from '@/lib/auth-errors';
+import GoogleButton from './GoogleButton';
 
 /**
  * RegisterForm
@@ -15,7 +17,7 @@ export default function RegisterForm() {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register, loginWithGoogle } = useAuth();
+  const { register } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,7 +33,7 @@ export default function RegisterForm() {
       router.push('/dashboard');
     } catch (err: any) {
       console.error('[REGISTER_FORM] Erreur:', err);
-      setError('Erreur lors de l\'inscription.');
+      setError(getAuthErrorMessage(err, "Erreur lors de l'inscription.") ?? '');
     } finally {
       setLoading(false);
     }
@@ -61,7 +63,7 @@ export default function RegisterForm() {
         <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>S'inscrire</button>
       </form>
       <div className="auth-divider">ou</div>
-      <button onClick={loginWithGoogle} className="btn google-btn">Continuer avec Google</button>
+      <GoogleButton onError={setError} />
       <div style={{marginTop: '1rem'}}>Déjà un compte ? <Link href="/auth/login">Se connecter</Link></div>
     </div>
   );

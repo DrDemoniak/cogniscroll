@@ -5,6 +5,7 @@
  * Hub de Révisions : offre le choix entre Quiz de révision dynamique et Flash Cards SM-2.
  */
 
+import { apiError, errorMessage } from '@/lib/ai-errors';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthGuard from '@/components/layout/AuthGuard';
@@ -47,7 +48,7 @@ export default function ReviewsPage() {
         body: JSON.stringify({ recentLessons: recent }),
       });
 
-      if (!res.ok) throw new Error('Erreur lors de la génération');
+      if (!res.ok) throw await apiError(res, 'Impossible de générer le quiz de révision. Réessaie !');
 
       const data = await res.json();
       if (data.quiz?.questions) {
@@ -59,7 +60,7 @@ export default function ReviewsPage() {
       }
     } catch (err) {
       console.error('[REVIEWS] Erreur génération quiz révision:', err);
-      addToast('Impossible de générer le quiz de révision. Réessaie !', 'error');
+      addToast(errorMessage(err, 'Impossible de générer le quiz de révision. Réessaie !'), 'error');
     } finally {
       setLoadingQuiz(false);
     }

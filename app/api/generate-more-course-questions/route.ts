@@ -4,6 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { describeAiError } from '@/lib/ai-errors';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -110,9 +111,7 @@ Retourne UNIQUEMENT un JSON valide (sans markdown, pas de \`\`\`json) avec cette
 
   } catch (err: any) {
     console.error('[GENERATE_MORE_QUESTIONS] Erreur serveur:', err?.message);
-    return NextResponse.json(
-      { error: 'Erreur lors de la génération de questions supplémentaires' },
-      { status: 500 }
-    );
+    const { status, error } = describeAiError(err, 'Erreur lors de la génération de questions supplémentaires');
+    return NextResponse.json({ error }, { status });
   }
 }

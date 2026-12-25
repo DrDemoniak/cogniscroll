@@ -5,6 +5,7 @@
  * Page du moteur de quiz : charge les questions depuis l'API Gemini, gère les résultats, XP et révision espacée.
  */
 
+import { apiError, errorMessage } from '@/lib/ai-errors';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthGuard from '@/components/layout/AuthGuard';
@@ -59,7 +60,7 @@ export default function QuizPage() {
           body: JSON.stringify({ lessonTitle, lessonSummary, lessonSections, count: count || 4 }),
         });
 
-        if (!res.ok) throw new Error('Erreur API quiz');
+        if (!res.ok) throw await apiError(res, 'Impossible de générer le quiz. Réessaie plus tard.');
         const data = await res.json();
         
         let finalQuestions = data.quiz.questions;
@@ -82,7 +83,7 @@ export default function QuizPage() {
         setQuestions(finalQuestions);
       } catch (err) {
         console.error('[QUIZ] Erreur génération:', err);
-        setError('Impossible de générer le quiz. Réessaie plus tard.');
+        setError(errorMessage(err, 'Impossible de générer le quiz. Réessaie plus tard.'));
       } finally {
         setLoading(false);
       }

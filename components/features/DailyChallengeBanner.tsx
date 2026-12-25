@@ -9,6 +9,7 @@
  * - États : non commencé / en cours / terminé
  */
 
+import { apiError, errorMessage } from '@/lib/ai-errors';
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
@@ -81,7 +82,7 @@ export default function DailyChallengeBanner() {
           themeId: dailyTopic.themeId,
         }),
       });
-      if (!res.ok) throw new Error(`API error: ${res.status}`);
+      if (!res.ok) throw await apiError(res, 'Erreur lors du lancement du défi. Réessaie !');
       const { lesson } = await res.json();
 
       // 2. Sauvegarde en Firestore (statut in_progress)
@@ -113,7 +114,7 @@ export default function DailyChallengeBanner() {
       router.push(`/learn/${dailyTopic.themeId}/lesson`);
     } catch (err) {
       console.error('[DAILY_CHALLENGE] Erreur génération:', err);
-      addToast('Erreur lors du lancement du défi. Réessaie !', 'error');
+      addToast(errorMessage(err, 'Erreur lors du lancement du défi. Réessaie !'), 'error');
     } finally {
       setGeneratingLesson(false);
     }

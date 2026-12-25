@@ -7,6 +7,7 @@
  * - Roadmap visuelle des leçons (style jeu mobile)
  */
 
+import { apiError, errorMessage } from '@/lib/ai-errors';
 import { useState, useEffect, use, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthGuard from '@/components/layout/AuthGuard';
@@ -391,7 +392,7 @@ export default function ThemePage({ params }: { params: Promise<{ theme: string 
         }),
       });
 
-      if (!res.ok) throw new Error(`API error: ${res.status}`);
+      if (!res.ok) throw await apiError(res, 'Erreur lors de la génération. Réessaie !');
       const { lesson } = await res.json();
 
       // Sauvegarde immédiate dans Firestore avec le statut 'in_progress'
@@ -416,7 +417,7 @@ export default function ThemePage({ params }: { params: Promise<{ theme: string 
       router.push(`/learn/${themeId}/lesson`);
     } catch (err) {
       console.error('[THEME] Erreur génération:', err);
-      addToast('Erreur lors de la génération. Réessaie !', 'error');
+      addToast(errorMessage(err, 'Erreur lors de la génération. Réessaie !'), 'error');
     } finally {
       setLoading(false);
     }

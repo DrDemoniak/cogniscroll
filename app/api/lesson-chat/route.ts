@@ -1,3 +1,4 @@
+import { describeAiError } from '@/lib/ai-errors';
 import { NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
@@ -80,6 +81,7 @@ Cependant, si tu crées une question de quiz, utilise cette structure pour newQu
 
   } catch (error) {
     console.error('[CHAT_API] Erreur:', error);
-    return NextResponse.json({ error: 'Erreur lors de la génération de la réponse' }, { status: 500 });
+    const { status, error: message } = describeAiError(error, 'Erreur lors de la génération de la réponse');
+    return NextResponse.json({ error: message }, { status });
   }
 }

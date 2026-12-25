@@ -4,6 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { describeAiError } from '@/lib/ai-errors';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -154,9 +155,7 @@ correctIndex est l'index (0-3) de la bonne réponse dans le tableau options.
     return NextResponse.json({ quiz: quizData });
   } catch (err: any) {
     console.error('[API] Erreur generate-quiz:', err?.message);
-    return NextResponse.json(
-      { error: 'Erreur lors de la génération du quiz' },
-      { status: 500 }
-    );
+    const { status, error } = describeAiError(err, 'Erreur lors de la génération du quiz');
+    return NextResponse.json({ error }, { status });
   }
 }
