@@ -13,7 +13,7 @@ const model = genAI.getGenerativeModel({
   generationConfig: {
     responseMimeType: 'application/json',
     temperature: 0.5,
-    maxOutputTokens: 1024,
+    maxOutputTokens: 4096,
   },
 });
 
