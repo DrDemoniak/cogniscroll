@@ -127,7 +127,7 @@ export default function ThemePage({ params }: { params: Promise<{ theme: string 
             <div className="modal" role="status" style={{ textAlign: 'center' }}>
               <div className="spinner spinner-lg" style={{ margin: '0 auto' }} />
               <h2>{generating}</h2>
-              <p>Ta leçon s&apos;écrit. Compte une vingtaine de secondes.</p>
+              <p>Ta leçon s&apos;écrit. Compte entre 10 et 40 secondes.</p>
             </div>
           </div>
         )}
