@@ -4,8 +4,8 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const apiKey = process.env.GEMINI_API_KEY || '';
 const genAI = new GoogleGenerativeAI(apiKey);
-// On utilise gemini-2.5-flash pour un chat rapide
-const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+// On utilise gemini-3.1-flash-lite pour un chat rapide
+const model = genAI.getGenerativeModel({ model: 'gemini-3.1-flash-lite' });
 
 export async function POST(req: Request) {
   try {
